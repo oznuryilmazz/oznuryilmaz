@@ -1,291 +1,313 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Github, Linkedin, Mail, Phone, ArrowRight, ArrowLeft } from "lucide-react";
-import { useState, useEffect } from "react";
-import Image from "next/image";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Braces,
+  Check,
+  Code2,
+  Github,
+  Linkedin,
+  Mail,
+  Sparkles,
+} from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { useIntro } from "@/components/fx/IntroProvider";
+import Magnetic from "@/components/fx/Magnetic";
+
+const stack = ["Next.js", "React", "TypeScript", "TanStack Query", ".NET"];
+const rotatingWords = ["beautifully.", "accessibly.", "blazing fast.", "with care."];
+const ease = [0.22, 1, 0.36, 1] as const;
+
+const codeLines: React.ReactNode[] = [
+  <><span className="code-purple">const</span> <span className="code-blue">developer</span> = {"{"}</>,
+  <span className="code-indent"><span className="code-pink">name</span>: <span className="code-green">&quot;Öznur Yılmaz&quot;</span>,</span>,
+  <span className="code-indent"><span className="code-pink">role</span>: <span className="code-green">&quot;Senior Frontend Dev&quot;</span>,</span>,
+  <span className="code-indent"><span className="code-pink">focus</span>: [</span>,
+  <span className="code-indent code-indent-more"><span className="code-green">&quot;beautiful interfaces&quot;</span>,</span>,
+  <span className="code-indent code-indent-more"><span className="code-green">&quot;serious engineering&quot;</span>,</span>,
+  <span className="code-indent">],</span>,
+  <span className="code-indent"><span className="code-pink">fullStack</span>: <span className="code-orange">true</span>,</span>,
+  <>{"}"};</>,
+];
 
 const Hero = () => {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const reduceMotion = useReducedMotion();
+  const { introDone } = useIntro();
+  const sectionRef = useRef<HTMLElement>(null);
+  const [wordIndex, setWordIndex] = useState(0);
 
-  const heroImages = [
-    "/images/hero-image-1.png",
-    "/images/hero-image-2.png",
-    "/images/hero-image-3.png",
-  ];
+  // Pointer-driven tilt for the code window
+  const px = useMotionValue(0);
+  const py = useMotionValue(0);
+  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [9, -9]), { stiffness: 120, damping: 18 });
+  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-12, 12]), { stiffness: 120, damping: 18 });
+  const noteX = useSpring(useTransform(px, [-0.5, 0.5], [-26, 26]), { stiffness: 90, damping: 20 });
+  const noteY = useSpring(useTransform(py, [-0.5, 0.5], [-20, 20]), { stiffness: 90, damping: 20 });
+  const noteXInverse = useTransform(noteX, (v) => -v);
+  const noteYInverse = useTransform(noteY, (v) => -v);
+  const glowX = useSpring(useTransform(px, [-0.5, 0.5], [-60, 60]), { stiffness: 60, damping: 20 });
+  const glowY = useSpring(useTransform(py, [-0.5, 0.5], [-60, 60]), { stiffness: 60, damping: 20 });
+
+  // Content drifts and fades as the hero scrolls away
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, 140]);
+  const visualY = useTransform(scrollYProgress, [0, 1], [0, -80]);
+  const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % heroImages.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [heroImages.length]);
+    if (!introDone || reduceMotion) return;
+    const id = setInterval(() => setWordIndex((i) => (i + 1) % rotatingWords.length), 2600);
+    return () => clearInterval(id);
+  }, [introDone, reduceMotion]);
 
-  const socialLinks = [
-    { icon: Github, label: "Github", href: "https://github.com/oznuryilmazz" },
-    { icon: Linkedin, label: "Linkedin", href: "https://www.linkedin.com/in/oznuryilmazz/" },
-    { icon: Mail, label: "E-mail", href: "mailto:yilmazoznur53@gmail.com" },
-    { icon: Phone, label: "Phone", href: "tel:+905308827753" },
-  ];
-
-  const articles = [
-    {
-      title: "Modern React Patterns & Best Practices",
-      description: "A comprehensive guide to writing clean, maintainable React code using modern patterns like hooks, context, and composition.",
-    },
-    {
-      title: "Building Scalable APIs with Node.js",
-      description: "Learn how to design and implement RESTful APIs that can handle high traffic and complex business logic.",
-    },
-    {
-      title: "TypeScript Tips for Better Code Quality",
-      description: "Essential TypeScript techniques to catch bugs early and improve your development experience.",
-    },
-  ];
-
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % articles.length);
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (reduceMotion || e.pointerType !== "mouse") return;
+    px.set(e.clientX / window.innerWidth - 0.5);
+    py.set(e.clientY / window.innerHeight - 0.5);
   };
 
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + articles.length) % articles.length);
-  };
+  const show = introDone ? "show" : "hidden";
+  const rise = (delay: number) => ({
+    hidden: reduceMotion ? {} : { opacity: 0, y: 24 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.8, delay, ease } },
+  });
 
   return (
-    <section className="min-h-screen pt-32 pb-20 px-6 md:px-12">
-      <div className="max-w-7xl mx-auto">
-        {/* Main Hero Content */}
-        <div className="grid lg:grid-cols-2 gap-12 items-start mb-20">
-          {/* Left Side - Title */}
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <h1 
-              className="font-mono text-5xl md:text-7xl lg:text-8xl font-normal leading-tight mb-8"
-              style={{ color: "var(--color-foreground)" }}
-            >
-              <span className="block">Full-Stack</span>
-              <span className="block text-right lg:text-left lg:ml-16">Developer</span>
-            </h1>
-            
-            <p className="text-lg max-w-md mb-4" style={{ color: "var(--color-gray)" }}>
-              I&apos;m a results-driven <span className="italic-highlight">Full-Stack Developer</span> with a strong focus on building{" "}
-              <span className="italic-highlight">modern, user-centric web applications</span>.
-            </p>
-            
-            <p className="text-sm max-w-md mb-8" style={{ color: "var(--color-gray)" }}>
-              Frontend-focused with expertise in Next.js, React, and TypeScript. Backend experience with .NET and C#.
-            </p>
+    <section
+      id="home"
+      ref={sectionRef}
+      className="hero-section relative px-6 pb-20 pt-32 md:px-12 md:pt-40"
+      onPointerMove={onPointerMove}
+    >
+      <div className="hero-aurora" aria-hidden>
+        <span className="aurora aurora-one" />
+        <span className="aurora aurora-two" />
+        <span className="aurora aurora-three" />
+      </div>
 
-            {/* CTA Button */}
-            <motion.a
-              href="#projects"
-              className="inline-flex items-center gap-3 px-6 py-3 rounded-full transition-all group"
-              style={{ 
-                border: "1px solid var(--color-border)",
-                color: "var(--color-foreground)"
-              }}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <span>Projects</span>
-              <span 
-                className="w-8 h-8 rounded-full flex items-center justify-center transition-all"
-                style={{ 
-                  backgroundColor: "var(--color-foreground)",
-                  color: "var(--color-background)"
-                }}
-              >
-                <ArrowRight size={16} />
-              </span>
-            </motion.a>
+      <div className="hero-grid max-w-7xl mx-auto">
+        <motion.div className="hero-copy relative z-10" style={reduceMotion ? undefined : { y: copyY, opacity: fade }}>
+          <motion.div className="hero-kicker" initial="hidden" animate={show} variants={rise(0.05)}>
+            <span className="status-dot" />
+            <span>ISTANBUL, TR</span>
+            <span className="hero-kicker-divider">/</span>
+            <span>CRAFTING FOR THE WEB</span>
           </motion.div>
 
-          {/* Right Side - Animated Images */}
-          <motion.div
-            className="hidden lg:flex justify-center items-center relative"
-            initial={{ opacity: 0, scale: 0.8, x: 50 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          >
-            <div className="relative w-[400px] h-[400px]">
-              {heroImages.map((image, index) => (
-                <motion.div
-                  key={index}
-                  className="absolute inset-0"
-                  initial={{ opacity: 0, scale: 0.8, rotate: -10 }}
-                  animate={{
-                    opacity: index === currentImageIndex ? 1 : 0,
-                    scale: index === currentImageIndex ? 1 : 0.8,
-                    rotate: index === currentImageIndex ? 0 : -10,
-                    y: index === currentImageIndex ? [0, -10, 0] : 0,
-                    zIndex: index === currentImageIndex ? 10 : 1,
-                  }}
-                  transition={{
-                    opacity: { duration: 0.6, ease: "easeInOut" },
-                    scale: { duration: 0.6, ease: "easeInOut" },
-                    rotate: { duration: 0.6, ease: "easeInOut" },
-                    y: {
-                      duration: 3,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    },
-                  }}
-                >
-                  <motion.div
-                    className="relative w-full h-full"
-                    whileHover={{ scale: 1.05 }}
-                    transition={{ duration: 0.3 }}
+          <motion.p className="hero-eyebrow" initial="hidden" animate={show} variants={rise(0.15)}>
+            Senior frontend developer
+          </motion.p>
+
+          <h1 className="hero-title" aria-label={`I build the web ${rotatingWords[0]}`}>
+            {[["I", "build"], ["the", "web"]].map((line, lineIndex) => (
+              <span className="hero-title-line" key={lineIndex} aria-hidden>
+                {line.map((word, wordI) => (
+                  <Fragment key={word}>
+                    <span className="reveal-mask">
+                      <motion.span
+                        className={`reveal-word ${lineIndex === 1 ? "hero-title-accent" : ""}`}
+                        initial={reduceMotion ? false : { y: "115%", rotate: 6 }}
+                        animate={introDone ? { y: 0, rotate: 0 } : undefined}
+                        transition={{ duration: 1, delay: 0.2 + (lineIndex * 2 + wordI) * 0.08, ease }}
+                      >
+                        {word}
+                      </motion.span>
+                    </span>
+                    {wordI < line.length - 1 && " "}
+                  </Fragment>
+                ))}
+                {lineIndex === 1 && (
+                  <motion.span
+                    className="hero-title-period"
+                    initial={reduceMotion ? false : { scale: 0 }}
+                    animate={introDone ? { scale: 1 } : undefined}
+                    transition={{ delay: 0.75, type: "spring", stiffness: 400, damping: 12 }}
                   >
-                    <Image
-                      src={image}
-                      alt={`Hero image ${index + 1}`}
-                      fill
-                      className="object-contain"
-                      priority={index === 0}
-                    />
-                  </motion.div>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
+                    .
+                  </motion.span>
+                )}
+              </span>
+            ))}
+            <span className="hero-title-outline reveal-mask" aria-hidden>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={rotatingWords[wordIndex]}
+                  className="reveal-word"
+                  initial={{ y: "110%" }}
+                  animate={introDone || reduceMotion ? { y: 0 } : { y: "110%" }}
+                  exit={{ y: "-110%" }}
+                  transition={{ duration: 0.6, delay: introDone && wordIndex === 0 ? 0.6 : 0, ease }}
+                >
+                  {rotatingWords[wordIndex]}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+          </h1>
 
-        {/* Social Links */}
-        <motion.div
-          className="flex flex-wrap gap-3 mb-2"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-        >
-          {socialLinks.map((social, index) => (
-            <motion.a
-              key={social.label}
-              href={social.href}
-              target={social.href.startsWith("http") ? "_blank" : undefined}
-              rel={social.href.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="pill-button"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 + index * 0.1 }}
-              whileHover={{ scale: 1.05 }}
-            >
-              <social.icon size={16} />
-              <span>{social.label}</span>
-            </motion.a>
-          ))}
+          <motion.p className="hero-description" initial="hidden" animate={show} variants={rise(0.55)}>
+            I’m <strong>Öznur Yılmaz</strong> — a frontend-focused full-stack
+            developer turning complex ideas into thoughtful, fast, and
+            delightfully usable digital products.
+          </motion.p>
+
+          <motion.div className="hero-actions" initial="hidden" animate={show} variants={rise(0.65)}>
+            <Magnetic>
+              <a href="#projects" className="hero-primary-button">
+                <span className="button-label"><span data-text="Explore my work">Explore my work</span></span>
+                <span className="button-icon"><ArrowUpRight size={17} /></span>
+              </a>
+            </Magnetic>
+            <a href="#contact" className="hero-secondary-link">
+              Let’s talk <ArrowDown size={15} />
+            </a>
+          </motion.div>
+
+          <motion.div className="hero-socials" aria-label="Social links" initial="hidden" animate={show} variants={rise(0.75)}>
+            {[
+              { href: "https://github.com/oznuryilmazz", label: "GitHub", icon: Github },
+              { href: "https://www.linkedin.com/in/oznuryilmazz/", label: "LinkedIn", icon: Linkedin },
+              { href: "mailto:yilmazoznur53@gmail.com", label: "Email", icon: Mail },
+            ].map(({ href, label, icon: Icon }) => (
+              <Magnetic key={label} strength={0.5}>
+                <a
+                  href={href}
+                  aria-label={label}
+                  {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                >
+                  <Icon size={17} />
+                </a>
+              </Magnetic>
+            ))}
+            <span className="hero-social-caption">Say hello</span>
+          </motion.div>
         </motion.div>
 
-        {/* Articles Carousel */}
-
-        {/* <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
+        <motion.div
+          className="hero-visual"
+          style={reduceMotion ? undefined : { y: visualY }}
+          initial={reduceMotion ? false : { opacity: 0, scale: 0.9 }}
+          animate={introDone ? { opacity: 1, scale: 1 } : undefined}
+          transition={{ duration: 1.1, delay: 0.3, ease }}
         >
-          <div className="relative">
-            <div className="flex gap-6 overflow-hidden">
-              {articles.map((article, index) => (
-                <motion.div
-                  key={index}
-                  className={`min-w-[300px] md:min-w-[400px] p-6 rounded-2xl transition-all ${
-                    index === currentSlide ? "opacity-100" : "opacity-40"
-                  }`}
-                  style={{
-                    backgroundColor: "var(--color-card)",
-                    border: "1px solid var(--color-border)"
-                  }}
-                  animate={{
-                    x: -currentSlide * 420,
-                  }}
-                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                >
-                  <div 
-                    className="w-full h-48 rounded-xl mb-4 overflow-hidden"
-                    style={{ backgroundColor: "var(--color-gray-dark)" }}
-                  >
-                    <div className="w-full h-full bg-gradient-to-br from-blue-600/50 to-purple-600/50" />
-                  </div>
-                  
-                  <h3 className="font-mono text-lg mb-2" style={{ color: "var(--color-foreground)" }}>
-                    {article.title}
-                  </h3>
-                  <p className="text-sm mb-4" style={{ color: "var(--color-gray)" }}>
-                    {article.description}
-                  </p>
-                  
-                  <div className="flex items-center gap-3">
-                    <a
-                      href="#"
-                      className="px-4 py-2 rounded-full text-sm transition-all"
-                      style={{ 
-                        border: "1px solid var(--color-border)",
-                        color: "var(--color-foreground)"
-                      }}
-                    >
-                      Read more
-                    </a>
-                    <a
-                      href="#"
-                      className="w-8 h-8 rounded-full flex items-center justify-center transition-all"
-                      style={{ 
-                        backgroundColor: "var(--color-foreground)",
-                        color: "var(--color-background)"
-                      }}
-                    >
-                      <ArrowRight size={14} />
-                    </a>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+          <motion.div
+            className="orbit orbit-one"
+            animate={reduceMotion ? undefined : { rotate: 360 }}
+            transition={{ duration: 32, repeat: Infinity, ease: "linear" }}
+          >
+            <span className="orbit-satellite" />
+          </motion.div>
+          <motion.div
+            className="orbit orbit-two"
+            animate={reduceMotion ? undefined : { rotate: -360 }}
+            transition={{ duration: 44, repeat: Infinity, ease: "linear" }}
+          >
+            <span className="orbit-satellite orbit-satellite-small" />
+          </motion.div>
+          <motion.div className="visual-glow" style={{ x: glowX, y: glowY }} />
 
-            <div className="flex items-center gap-4 mt-6">
-              <button
-                onClick={prevSlide}
-                className="w-10 h-10 rounded-full flex items-center justify-center transition-all"
-                style={{ 
-                  border: "1px solid var(--color-border)",
-                  color: "var(--color-foreground)"
-                }}
-              >
-                <ArrowLeft size={16} />
-              </button>
-              
-              <div className="flex gap-2">
-                {articles.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setCurrentSlide(index)}
-                    className={`h-2 rounded-full transition-all ${
-                      index === currentSlide ? "w-6" : "w-2"
-                    }`}
-                    style={{
-                      backgroundColor: index === currentSlide 
-                        ? "var(--color-foreground)" 
-                        : "var(--color-gray-dark)"
-                    }}
-                  />
-                ))}
+          <motion.div className="code-window-wrap" style={{ rotateX, rotateY }}>
+            <motion.div
+              className="code-window"
+              animate={reduceMotion ? undefined : { y: [0, -9, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <div className="code-window-bar">
+                <div className="window-dots"><i /><i /><i /></div>
+                <span className="window-file"><Code2 size={13} /> developer.tsx</span>
+                <span className="window-status"><span /> LIVE</span>
               </div>
-              
-              <button
-                onClick={nextSlide}
-                className="w-10 h-10 rounded-full flex items-center justify-center transition-all"
-                style={{ 
-                  border: "1px solid var(--color-border)",
-                  color: "var(--color-foreground)"
-                }}
-              >
-                <ArrowRight size={16} />
-              </button>
-            </div>
-          </div>
-        </motion.div> */}
+              <div className="code-content">
+                {codeLines.map((line, i) => (
+                  <motion.div
+                    className="code-line"
+                    key={i}
+                    initial={reduceMotion ? false : { opacity: 0, x: -10 }}
+                    animate={introDone ? { opacity: 1, x: 0 } : undefined}
+                    transition={{ delay: 0.7 + i * 0.09, duration: 0.4 }}
+                  >
+                    <span className="line-number">{String(i + 1).padStart(2, "0")}</span>
+                    <span>{line}</span>
+                  </motion.div>
+                ))}
+                <motion.div
+                  className="code-line code-output"
+                  initial={reduceMotion ? false : { opacity: 0 }}
+                  animate={introDone ? { opacity: 1 } : undefined}
+                  transition={{ delay: 0.7 + codeLines.length * 0.09 + 0.2 }}
+                >
+                  <span className="line-number">10</span>
+                  <span><Check size={14} /> shipped with care<span className="caret" /></span>
+                </motion.div>
+              </div>
+              <div className="code-window-footer">
+                <span><Braces size={13} /> TypeScript</span>
+                <span><Sparkles size={13} /> Always improving</span>
+              </div>
+            </motion.div>
+          </motion.div>
+
+          <motion.div className="floating-note note-top" style={{ x: noteX, y: noteY }}>
+            <motion.span
+              className="floating-note-inner"
+              animate={reduceMotion ? undefined : { y: [0, -5, 0], rotate: [2, 0, 2] }}
+              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <span className="note-icon"><Sparkles size={15} /></span>
+              <span>Pixels with purpose</span>
+            </motion.span>
+          </motion.div>
+          <motion.div
+            className="floating-note note-bottom"
+            style={{ x: noteXInverse, y: noteYInverse }}
+          >
+            <motion.span
+              className="floating-note-inner"
+              animate={reduceMotion ? undefined : { y: [0, 6, 0], rotate: [-3, -1, -3] }}
+              transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <span className="note-check"><Check size={13} /></span>
+              <span>Built to scale</span>
+            </motion.span>
+          </motion.div>
+          <div className="visual-index">01 <span>/</span> 04</div>
+        </motion.div>
       </div>
+
+      <motion.div
+        className="hero-stack max-w-7xl mx-auto"
+        initial={reduceMotion ? false : { opacity: 0 }}
+        animate={introDone ? { opacity: 1 } : undefined}
+        transition={{ delay: 0.9 }}
+      >
+        <span className="stack-label">MY EVERYDAY TOOLKIT</span>
+        <div className="stack-list">
+          {stack.map((technology, index) => (
+            <motion.span
+              className="stack-item"
+              key={technology}
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={introDone ? { opacity: 1, y: 0 } : undefined}
+              transition={{ delay: 1 + index * 0.08 }}
+            >
+              {technology}
+            </motion.span>
+          ))}
+        </div>
+        <a href="#about" className="scroll-cue" aria-label="Scroll to about section">
+          <span className="scroll-cue-track"><span /></span>
+          <span>Scroll</span>
+        </a>
+      </motion.div>
     </section>
   );
 };

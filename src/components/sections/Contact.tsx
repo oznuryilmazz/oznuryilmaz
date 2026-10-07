@@ -1,195 +1,177 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
-import { Github, Linkedin, Mail, MapPin, Phone } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUp, ArrowUpRight, Check, Copy, Github, Linkedin, Mail, MapPin, Phone } from "lucide-react";
+import Magnetic from "@/components/fx/Magnetic";
+import Marquee from "@/components/fx/Marquee";
+import { RevealText } from "@/components/fx/RevealText";
+
+const EMAIL = "yilmazoznur53@gmail.com";
+
+const navLinks = [
+  { label: "Home", href: "#home" },
+  { label: "About", href: "#about" },
+  { label: "Experience", href: "#experience" },
+  { label: "Projects", href: "#projects" },
+];
+
+const socialLinks = [
+  { icon: Github, label: "Github", href: "https://github.com/oznuryilmazz" },
+  { icon: Linkedin, label: "Linkedin", href: "https://www.linkedin.com/in/oznuryilmazz/" },
+  { icon: Mail, label: "E-mail", href: `mailto:${EMAIL}` },
+  { icon: Phone, label: "Phone", href: "tel:+905308827753" },
+];
+
+const useIstanbulTime = () => {
+  const [time, setTime] = useState<string | null>(null);
+  useEffect(() => {
+    const format = () =>
+      new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        timeZone: "Europe/Istanbul",
+      }).format(new Date());
+    setTime(format());
+    const id = setInterval(() => setTime(format()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return time;
+};
 
 const Contact = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const reduceMotion = useReducedMotion();
+  const [copied, setCopied] = useState(false);
+  const time = useIstanbulTime();
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "start start"] });
+  const ctaRotate = useTransform(scrollYProgress, [0, 1], [-90, 0]);
 
-  const navLinks = [
-    { label: "Home", href: "#" },
-    { label: "About", href: "#about" },
-    { label: "Projects", href: "#projects" },
-    // { label: "Articles", href: "#articles" },
-  ];
-
-  const socialLinks = [
-    { icon: Github, label: "Github", href: "https://github.com/oznuryilmazz" },
-    { icon: Linkedin, label: "Linkedin", href: "https://www.linkedin.com/in/oznuryilmazz/" },
-    { icon: Mail, label: "E-mail", href: "mailto:yilmazoznur53@gmail.com" },
-    { icon: Phone, label: "Phone", href: "tel:+905308827753" },
-  ];
-
-  const contactInfo = [
-    { icon: Mail, label: "Email", value: "yilmazoznur53@gmail.com", href: "mailto:yilmazoznur53@gmail.com" },
-    { icon: Phone, label: "Phone", value: "+90 530 882 77 53", href: "tel:+905308827753" },
-    { icon: MapPin, label: "Location", value: "Istanbul, Turkey", href: null },
-  ];
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
+  };
 
   return (
-    <section 
-      id="contact" 
-      className="py-24 px-6 md:px-12" 
-      style={{ borderTop: "1px solid var(--color-border)" }}
-      ref={ref}
-    >
-      <div className="max-w-7xl mx-auto">
-        {/* Section Title */}
-        <motion.div
-          className="mb-12"
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          <span className="section-title text-sm" style={{ color: "var(--color-gray)" }}>
-            ... /Contacts ...
-          </span>
-        </motion.div>
+    <section id="contact" className="contact-section" ref={sectionRef}>
+      <div className="contact-marquee" aria-hidden>
+        <Marquee items={["Let's work together", "Say hello", "Let's work together", "Build something great"]} speed={30} />
+      </div>
 
-        <div className="grid lg:grid-cols-2 gap-16">
-          {/* Left Side - Navigation & Info */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            {/* Navigation */}
-            <div className="flex gap-6 mb-12">
+      <div className="px-6 md:px-12">
+        <div className="max-w-7xl mx-auto">
+          <div className="contact-hero">
+            <div>
+              <span className="section-label contact-label">04 — Contact</span>
+              <RevealText as="h2" text="Have an idea? Let's make it real." className="contact-title" />
+              <p className="contact-sub">
+                Interested in working together? Let&apos;s connect! My inbox is always open — whether it&apos;s a
+                project, a role, or just a hello.
+              </p>
+            </div>
+
+            <motion.div style={reduceMotion ? undefined : { rotate: ctaRotate }}>
+              <Magnetic strength={0.4}>
+                <a href={`mailto:${EMAIL}`} className="contact-cta" data-cursor-label="Write ✉">
+                  <span>Get in</span>
+                  <span>touch</span>
+                  <ArrowUpRight size={22} />
+                </a>
+              </Magnetic>
+            </motion.div>
+          </div>
+
+          <div className="contact-grid">
+            <div className="contact-card">
+              <span className="contact-card-label"><Mail size={14} /> Email</span>
+              <button className="contact-email" onClick={copyEmail} data-cursor-label={copied ? "Copied!" : "Copy"}>
+                <span>{EMAIL}</span>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={copied ? "check" : "copy"}
+                    initial={{ scale: 0, rotate: -45 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    exit={{ scale: 0, rotate: 45 }}
+                    className="contact-copy-icon"
+                  >
+                    {copied ? <Check size={15} /> : <Copy size={15} />}
+                  </motion.span>
+                </AnimatePresence>
+              </button>
+              <span className="contact-hint" aria-live="polite">{copied ? "Copied to clipboard ✓" : "Click to copy"}</span>
+            </div>
+
+            <div className="contact-card">
+              <span className="contact-card-label"><Phone size={14} /> Phone</span>
+              <a href="tel:+905308827753" className="contact-value">+90 530 882 77 53</a>
+            </div>
+
+            <div className="contact-card">
+              <span className="contact-card-label"><MapPin size={14} /> Location</span>
+              <span className="contact-value">Istanbul, Turkey</span>
+              <span className="contact-hint">
+                <span className="status-dot" /> Local time {time ?? "--:--:--"}
+              </span>
+            </div>
+          </div>
+
+          <div className="contact-socials">
+            {socialLinks.map((social, i) => (
+              <motion.a
+                key={social.label}
+                href={social.href}
+                {...(social.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="social-row"
+                initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.07 }}
+              >
+                <span className="social-row-index">0{i + 1}</span>
+                <span className="social-row-label">
+                  <social.icon size={18} /> {social.label}
+                </span>
+                <ArrowUpRight className="social-row-arrow" size={20} />
+              </motion.a>
+            ))}
+          </div>
+
+          <footer className="site-footer">
+            <div className="footer-brand">
+              <span className="footer-name">
+                Öznur <em>Yılmaz</em>
+              </span>
+              <span className="footer-role">Full-Stack Developer</span>
+            </div>
+
+            <nav className="footer-nav" aria-label="Footer">
               {navLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className="text-sm underline-animation transition-colors"
-                  style={{ color: "var(--color-gray)" }}
-                >
+                <a key={link.label} href={link.href} className="underline-animation">
                   {link.label}
                 </a>
               ))}
-            </div>
+            </nav>
 
-            {/* Contact Info */}
-            <div className="mb-12 space-y-4">
-              {contactInfo.map((info, index) => (
-                <motion.div 
-                  key={index} 
-                  className="flex items-center gap-3"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={isInView ? { opacity: 1, x: 0 } : {}}
-                  transition={{ delay: 0.3 + index * 0.1 }}
-                >
-                  <info.icon size={18} style={{ color: "var(--color-gray)" }} />
-                  {info.href ? (
-                    <a 
-                      href={info.href}
-                      className="transition-colors hover:opacity-80"
-                      style={{ color: "var(--color-foreground)" }}
-                    >
-                      {info.value}
-                    </a>
-                  ) : (
-                    <span style={{ color: "var(--color-foreground)" }}>{info.value}</span>
-                  )}
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Site Info */}
-            <div className="mb-12">
-              <h3 
-                className="font-mono text-lg mb-4"
-                style={{ color: "var(--color-foreground)" }}
-              >
-                Site
-              </h3>
-              <p className="text-sm" style={{ color: "var(--color-gray)" }}>
-                Designed & Built by <span style={{ color: "var(--color-foreground)" }}>Öznur Yılmaz</span>
+            <div className="footer-bottom">
+              <p>© {new Date().getFullYear()} Öznur Yılmaz. All rights reserved.</p>
+              <p>
+                Designed &amp; Built by <span>Öznur Yılmaz</span> · Powered by <span>Next.js</span> &amp;{" "}
+                <span>Tailwind CSS</span>
               </p>
-              <p className="text-sm" style={{ color: "var(--color-gray)" }}>
-                Powered by <span style={{ color: "var(--color-foreground)" }}>Next.js</span> &{" "}
-                <span style={{ color: "var(--color-foreground)" }}>Tailwind CSS</span>
-              </p>
+              <Magnetic>
+                <a href="#home" className="back-to-top" aria-label="Back to top">
+                  <ArrowUp size={18} />
+                </a>
+              </Magnetic>
             </div>
-
-            {/* CTA */}
-
-            {/* <div 
-              className="p-6 rounded-2xl"
-              style={{ border: "1px solid var(--color-border)" }}
-            >
-              <p className="text-sm mb-4" style={{ color: "var(--color-gray)" }}>
-                Interested in working together? Let&apos;s connect!
-              </p>
-              <a
-                href="mailto:yilmazoznur53@gmail.com"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full transition-all hover:opacity-80"
-                style={{ 
-                  backgroundColor: "var(--color-foreground)",
-                  color: "var(--color-background)"
-                }}
-              >
-                <Mail size={16} />
-                <span>Get in Touch</span>
-              </a>
-            </div> */}
-          </motion.div>
-
-          {/* Right Side - Name & Social */}
-          <motion.div
-            className="text-right"
-            initial={{ opacity: 0, x: 30 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.4 }}
-          >
-            {/* Big Name */}
-            <div className="mb-8">
-              <p className="text-sm mb-2" style={{ color: "var(--color-gray)" }}>
-                Full-Stack Developer
-              </p>
-              <h2 
-                className="font-mono text-5xl md:text-7xl lg:text-8xl leading-tight"
-                style={{ color: "var(--color-foreground)" }}
-              >
-                <span className="block">Öznur</span>
-                <span className="block italic">Yılmaz</span>
-              </h2>
-            </div>
-
-            {/* Social Links */}
-            <div className="flex flex-wrap justify-end gap-3">
-              {socialLinks.map((social, index) => (
-                <motion.a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pill-button"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ delay: 0.6 + index * 0.1 }}
-                  whileHover={{ scale: 1.05 }}
-                >
-                  <social.icon size={16} />
-                  <span>{social.label}</span>
-                </motion.a>
-              ))}
-            </div>
-          </motion.div>
+          </footer>
         </div>
-
-        {/* Copyright */}
-        <motion.div
-          className="mt-16 pt-8 text-center"
-          style={{ borderTop: "1px solid var(--color-border)" }}
-          initial={{ opacity: 0 }}
-          animate={isInView ? { opacity: 1 } : {}}
-          transition={{ delay: 1 }}
-        >
-          <p className="text-sm" style={{ color: "var(--color-gray)" }}>
-            © {new Date().getFullYear()} Öznur Yılmaz. All rights reserved.
-          </p>
-        </motion.div>
       </div>
     </section>
   );

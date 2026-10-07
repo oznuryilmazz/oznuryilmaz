@@ -1,19 +1,28 @@
 import type { Metadata } from "next";
-import { Fira_Code, Open_Sans } from "next/font/google";
+import { Fira_Code, Open_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
 const firaCode = Fira_Code({
   variable: "--font-fira-code",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   display: "swap",
 });
 
 const openSans = Open_Sans({
   variable: "--font-open-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   display: "swap",
 });
+
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+});
+
+// Applies the saved theme before first paint so there is no light/dark flash.
+const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light")document.documentElement.classList.add("dark")}catch(e){document.documentElement.classList.add("dark")}})();`;
 
 export const metadata: Metadata = {
   title: "Öznur Yılmaz | Full-Stack Developer",
@@ -52,8 +61,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${firaCode.variable} ${openSans.variable}`}>
+    <html
+      lang="en"
+      className={`${firaCode.variable} ${openSans.variable} ${spaceGrotesk.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body>
         <ThemeProvider>
           {children}
         </ThemeProvider>
