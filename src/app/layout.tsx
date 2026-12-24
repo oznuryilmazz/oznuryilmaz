@@ -1,58 +1,132 @@
-import type { Metadata } from "next";
-import { Fira_Code, Open_Sans, Space_Grotesk } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Anybody, Instrument_Sans } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import { MoodProvider } from "@/components/MoodProvider";
+import { SITE_URL, site } from "@/lib/site";
 
-const firaCode = Fira_Code({
-  variable: "--font-fira-code",
+// The width axis lets headline letters stretch and squeeze.
+const anybody = Anybody({
+  variable: "--font-anybody",
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
+  display: "swap",
+});
+
+const instrument = Instrument_Sans({
+  variable: "--font-instrument",
   subsets: ["latin", "latin-ext"],
   display: "swap",
 });
 
-const openSans = Open_Sans({
-  variable: "--font-open-sans",
-  subsets: ["latin", "latin-ext"],
-  display: "swap",
-});
+// Applies the saved mood before first paint so the page never flashes another palette.
+const moodScript = `(function(){var d=document.documentElement;d.dataset.mood="original";try{var m=JSON.parse(localStorage.getItem("mood"));if(m&&/^(original|calm|retro|night|custom)$/.test(m.name)){d.dataset.mood=m.name;if(typeof m.hue==="number")d.style.setProperty("--hue",m.hue)}}catch(e){}})();`;
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin", "latin-ext"],
-  display: "swap",
-});
-
-// Applies the saved theme before first paint so there is no light/dark flash.
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light")document.documentElement.classList.add("dark")}catch(e){document.documentElement.classList.add("dark")}})();`;
+export const viewport: Viewport = { themeColor: "#ffb3de" };
 
 export const metadata: Metadata = {
-  title: "Öznur Yılmaz | Full-Stack Developer",
-  description:
-    "Full-Stack Developer passionate about building scalable web applications and innovative solutions. Specialized in React, Next.js, Node.js, and modern web technologies.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: site.title, template: `%s | ${site.name}` },
+  description: site.description,
+  applicationName: `${site.name} Portfolio`,
   keywords: [
     "Öznur Yılmaz",
-    "Full-Stack Developer",
+    "Senior Frontend Developer",
+    "Frontend Developer Istanbul",
     "React Developer",
-    "Next.js",
-    "TypeScript",
-    "Node.js",
-    "Web Developer",
-    "Frontend Developer",
-    "Backend Developer",
-    "Portfolio",
-    "Turkey",
+    "Next.js Developer",
+    "TypeScript Developer",
+    "Vue.js Developer",
+    "SaaS frontend developer",
+    "Full-Stack Developer Turkey",
+    "Frontend Engineer",
+    "E-commerce frontend",
+    "Payment integration developer",
+    "Remote frontend developer",
+    "Frontend geliştirici İstanbul",
+    "React geliştirici",
+    "Next.js geliştirici",
   ],
-  authors: [{ name: "Öznur Yılmaz", url: "https://www.linkedin.com/in/oznuryilmazz/" }],
+  authors: [{ name: site.name, url: site.linkedin }],
+  creator: site.name,
+  publisher: site.name,
+  category: "technology",
+  alternates: { canonical: "/" },
+  formatDetection: { telephone: false },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
   openGraph: {
-    title: "Öznur Yılmaz | Full-Stack Developer",
-    description: "Full-Stack Developer passionate about building scalable web applications and innovative solutions.",
-    type: "website",
+    type: "profile",
+    url: "/",
+    siteName: `${site.name} Portfolio`,
+    title: site.title,
+    description: site.description,
     locale: "en_US",
+    alternateLocale: ["tr_TR"],
+    firstName: "Öznur",
+    lastName: "Yılmaz",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Öznur Yılmaz | Full-Stack Developer",
-    description: "Full-Stack Developer passionate about building scalable web applications and innovative solutions.",
+    title: site.title,
+    description: site.description,
   },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
+      name: site.name,
+      alternateName: "Oznur Yilmaz",
+      url: SITE_URL,
+      image: `${SITE_URL}${site.image}`,
+      jobTitle: site.jobTitle,
+      description: site.description,
+      email: `mailto:${site.email}`,
+      telephone: site.phone,
+      worksFor: { "@type": "Organization", name: site.employer },
+      alumniOf: { "@type": "CollegeOrUniversity", name: "Marmara University" },
+      address: { "@type": "PostalAddress", addressLocality: site.city, addressCountry: site.country },
+      knowsAbout: site.skills,
+      knowsLanguage: ["Turkish", "English"],
+      hasOccupation: {
+        "@type": "Occupation",
+        name: site.jobTitle,
+        occupationLocation: { "@type": "City", name: site.city },
+        skills: site.skills.join(", "),
+      },
+      sameAs: [site.github, site.linkedin],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: `${site.name} Portfolio`,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#person` },
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": `${SITE_URL}/#profile`,
+      url: SITE_URL,
+      name: site.title,
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      mainEntity: { "@id": `${SITE_URL}/#person` },
+      hasPart: site.projects.map((p) => ({
+        "@type": "CreativeWork",
+        name: p.name,
+        url: p.url,
+        description: p.description,
+        creator: { "@id": `${SITE_URL}/#person` },
+      })),
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -63,16 +137,18 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${firaCode.variable} ${openSans.variable} ${spaceGrotesk.variable}`}
+      className={`${anybody.variable} ${instrument.variable}`}
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: moodScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
       </head>
       <body>
-        <ThemeProvider>
-          {children}
-        </ThemeProvider>
+        <MoodProvider>{children}</MoodProvider>
       </body>
     </html>
   );

@@ -5,3 +5,6 @@ out
 .vercel
 .env
 *.log
+
+# Saved browser sessions for npm run capture
+.auth

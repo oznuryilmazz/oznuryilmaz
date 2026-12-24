@@ -1,0 +1,59 @@
+[
+  {
+    "slug": "ai-music-dashboard",
+    "title": "AI Music Dashboard",
+    "kind": "Product dashboard",
+    "description": "A music management platform that tracks audio analytics, playback statistics and listener behaviour in real time. Teams monitor track performance, control playback through Howler.js and read key metrics from one responsive dashboard.",
+    "tags": [
+      "Next.js",
+      "TypeScript",
+      "React",
+      "Cloudflare R2",
+      "MUI",
+      "Tailwind CSS"
+    ],
+    "github": "https://github.com/oznuryilmazz/ai-music-dashboard",
+    "demo": "https://panel.aimusic.com.tr/",
+    "desktopImage": "/images/darkmode_aimusic.png",
+    "mobileImage": "",
+    "preview": "",
+    "live": true
+  },
+  {
+    "slug": "ai-music-special-ads",
+    "title": "AI Music Special Ads Planner",
+    "kind": "Advertising tool",
+    "description": "A module of the AI Music panel for planning and scheduling special advertising campaigns across venues. Teams build ad plans, manage placements and timing, and keep every campaign organised in one place.",
+    "tags": [
+      "Next.js",
+      "TypeScript",
+      "React",
+      "MUI",
+      "Tailwind CSS"
+    ],
+    "github": "",
+    "demo": "https://panel.aimusic.com.tr/special-ads/plan",
+    "desktopImage": "/images/light_mode_aimusic.png",
+    "mobileImage": "",
+    "preview": "",
+    "live": true
+  },
+  {
+    "slug": "nexus-nil-architect",
+    "title": "Nexus Nil Architect",
+    "kind": "Studio website",
+    "description": "A website for an architecture firm that showcases its projects, introduces the team and makes it easy to get in touch. Real project photography, smooth Framer Motion transitions and an embedded map give the studio a refined presence.",
+    "tags": [
+      "Next.js",
+      "React",
+      "Tailwind CSS",
+      "Framer Motion"
+    ],
+    "github": "https://github.com/oznuryilmazz/nexus-nil-architect",
+    "demo": "https://nexusnilarch.com",
+    "desktopImage": "/images/nexus-desktop.jpeg",
+    "mobileImage": "/images/mobile-nexus.jpeg",
+    "preview": "",
+    "live": false
+  }
+]
