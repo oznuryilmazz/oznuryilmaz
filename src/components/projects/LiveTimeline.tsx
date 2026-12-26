@@ -4,22 +4,39 @@ import { useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 type Kind = "song" | "ad" | "stock" | "special";
-type Slot = { id: number; name: string; kind: Kind; start: number; end: number };
+type Slot = { id: number; name: Record<Lang, string>; kind: Kind; start: number; end: number };
 
-const LABEL: Record<Kind, string> = { song: "Song", ad: "Ad", stock: "Stock ad", special: "Special day" };
+type Lang = "en" | "tr";
+
+const COPY = {
+  en: {
+    title: "Broadcast flow",
+    live: "Live",
+    switch: "Panel language",
+    label: "Live broadcast timeline with sample songs and ads",
+    kinds: { song: "Song", ad: "Ad", stock: "Stock ad", special: "Special day" },
+  },
+  tr: {
+    title: "Yayın akışı",
+    live: "Canlı",
+    switch: "Panel dili",
+    label: "Örnek şarkı ve reklamlarla canlı yayın akışı",
+    kinds: { song: "Şarkı", ad: "Reklam", stock: "Stok", special: "Özel gün" },
+  },
+} satisfies Record<Lang, { title: string; live: string; switch: string; label: string; kinds: Record<Kind, string> }>;
 
 // Made-up programme: the real panel holds customers' campaigns.
-const PROGRAMME: [string, Kind, number][] = [
-  ["Morning Light", "song", 194],
-  ["Weekend offer", "ad", 30],
-  ["Slow Harbour", "song", 221],
-  ["Paper Lanterns", "song", 178],
-  ["Store hours", "stock", 25],
-  ["City After Rain", "song", 206],
-  ["New Year greeting", "special", 40],
-  ["Golden Hour", "song", 187],
-  ["Coffee of the day", "ad", 30],
-  ["Blue Window", "song", 215],
+const PROGRAMME: [Record<Lang, string>, Kind, number][] = [
+  [{ en: "Morning Light", tr: "Sabah Işığı" }, "song", 194],
+  [{ en: "Weekend offer", tr: "Hafta sonu fırsatı" }, "ad", 30],
+  [{ en: "Slow Harbour", tr: "Sakin Liman" }, "song", 221],
+  [{ en: "Paper Lanterns", tr: "Kâğıt Fenerler" }, "song", 178],
+  [{ en: "Store hours", tr: "Mağaza saatleri" }, "stock", 25],
+  [{ en: "City After Rain", tr: "Yağmurdan Sonra" }, "song", 206],
+  [{ en: "New Year greeting", tr: "Yeni yıl mesajı" }, "special", 40],
+  [{ en: "Golden Hour", tr: "Altın Saat" }, "song", 187],
+  [{ en: "Coffee of the day", tr: "Günün kahvesi" }, "ad", 30],
+  [{ en: "Blue Window", tr: "Mavi Pencere" }, "song", 215],
 ];
 const LOOP = PROGRAMME.reduce((sum, [, , length]) => sum + length, 0);
 
@@ -51,6 +68,8 @@ export default function LiveTimeline() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref);
   const [now, setNow] = useState(0);
+  const [lang, setLang] = useState<Lang>("en");
+  const t = COPY[lang];
   const origin = useRef(0);
 
   useEffect(() => {
@@ -69,22 +88,29 @@ export default function LiveTimeline() {
   const firstTick = Math.ceil((now - BEFORE) / 120) * 120;
 
   return (
-    <div ref={ref} className="air" role="img" aria-label="Live broadcast timeline with sample songs and ads">
+    <div ref={ref} className="air" role="group" lang={lang} aria-label={t.label}>
       {live && (
         <>
           <div className="air-head">
-            <strong>Broadcast flow</strong>
-            <span className="air-live">Live</span>
+            <strong>{t.title}</strong>
+            <span className="air-live">{t.live}</span>
             <span className="air-clock">
               {clock(now)}:{two(now % 60)}
+            </span>
+            <span className="air-lang" role="group" aria-label={t.switch}>
+              {(["tr", "en"] as const).map((l) => (
+                <button key={l} type="button" aria-pressed={lang === l} aria-label={l === "tr" ? "Türkçe" : "English"} onClick={() => setLang(l)}>
+                  {l.toUpperCase()}
+                </button>
+              ))}
             </span>
           </div>
 
           <div className="air-ruler">
             <div className="air-track" style={{ transform: `translateX(-${pct(now - origin.current)})` }}>
-              {Array.from({ length: 7 }, (_, i) => firstTick + i * 120).map((t) => (
-                <span key={t} className="air-tick" style={{ left: pct(t - origin.current + BEFORE) }}>
-                  {clock(t)}
+              {Array.from({ length: 7 }, (_, i) => firstTick + i * 120).map((s) => (
+                <span key={s} className="air-tick" style={{ left: pct(s - origin.current + BEFORE) }}>
+                  {clock(s)}
                 </span>
               ))}
               {slots.map((s) => (
@@ -95,7 +121,7 @@ export default function LiveTimeline() {
                   data-live={s === live || undefined}
                   style={{ left: pct(s.start - origin.current + BEFORE), width: pct(s.end - s.start) }}
                 >
-                  {s.kind === "song" && s.name}
+                  {s.kind === "song" && s.name[lang]}
                 </span>
               ))}
             </div>
@@ -111,7 +137,7 @@ export default function LiveTimeline() {
                 <i />
                 <i />
               </div>
-              <strong>{live.name}</strong>
+              <strong>{live.name[lang]}</strong>
               <div className="air-progress">
                 <i style={{ transform: `scaleX(${(now - live.start) / (live.end - live.start)})` }} />
               </div>
@@ -124,8 +150,8 @@ export default function LiveTimeline() {
               {slots.slice(at + 1, at + 5).map((s) => (
                 <li key={s.id}>
                   <time>{clock(s.start)}</time>
-                  <span>{s.name}</span>
-                  <em data-kind={s.kind}>{LABEL[s.kind]}</em>
+                  <span>{s.name[lang]}</span>
+                  <em data-kind={s.kind}>{t.kinds[s.kind]}</em>
                 </li>
               ))}
             </ul>

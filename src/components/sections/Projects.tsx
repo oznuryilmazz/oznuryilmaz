@@ -42,9 +42,10 @@ const ProjectCard = ({ project, index }: { project: Project; index: number }) =>
     if (!reduce) videoRef.current?.play().catch(() => {});
   };
   const pause = () => videoRef.current?.pause();
-  // Private projects have nowhere to link to, so their picture is not a link.
-  const Visual = href ? "a" : "div";
-  const link = href && {
+  // Private projects have nowhere to link to, and the live panel has its own buttons.
+  const linked = href && !project.widget;
+  const Visual = linked ? "a" : "div";
+  const link = linked && {
     href,
     target: "_blank",
     rel: "noopener noreferrer",

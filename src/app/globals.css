@@ -836,6 +836,7 @@ button {
   position: absolute;
   inset: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr);
   gap: clamp(0.75rem, 3.2cqh, 1.5rem);
   padding: clamp(0.9rem, 3.2cqw, 2rem);
@@ -862,6 +863,7 @@ button {
   gap: 0.75rem;
 }
 .air-head strong {
+  white-space: nowrap;
   font-size: 1.25em;
   font-weight: 600;
 }
@@ -877,6 +879,26 @@ button {
   font-size: 1.25em;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+.air-lang {
+  display: flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid #55648a;
+  border-radius: 99px;
+}
+.air-lang button {
+  min-width: 2.75rem;
+  min-height: 2rem;
+  font-weight: 600;
+}
+.air-lang button[aria-pressed="true"] {
+  background: #f2f5fb;
+  color: #101728;
+}
+.air-lang button:focus-visible {
+  outline: 2px solid #7fd8ff;
+  outline-offset: -2px;
 }
 .air-ruler {
   position: relative;
@@ -1037,6 +1059,21 @@ button {
     transform: scaleY(1);
   }
 }
+/* The ruler already shows the time, so the clock gives way on small phones. */
+@container (max-width: 380px) {
+  .air-clock {
+    display: none;
+  }
+  .air-lang {
+    margin-left: auto;
+  }
+  .air-lang button {
+    min-width: 2.35rem;
+  }
+  .air-head {
+    gap: 0.5rem;
+  }
+}
 @container (max-width: 520px) {
   .air-body {
     grid-template-columns: 1fr;
@@ -1074,7 +1111,8 @@ button {
 }
 @media (max-width: 640px) {
   .screen:has(.air) {
-    aspect-ratio: 0.8;
+    aspect-ratio: auto;
+    height: 26.5rem;
   }
 }
 
