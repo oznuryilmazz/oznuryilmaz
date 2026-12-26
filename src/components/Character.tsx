@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLang } from "./LangProvider";
 
 /**
  * The illustrated Öznur, redrawn as SVG from hero-image-3.png so her eyes can
  * follow the pointer and her clothes can follow the page's mood.
  */
 export default function Character({ className = "" }: { className?: string }) {
+  const { t } = useLang();
   const svgRef = useRef<SVGSVGElement>(null);
   const eyesRef = useRef<SVGGElement>(null);
   const [happy, setHappy] = useState(false);
@@ -47,7 +49,7 @@ export default function Character({ className = "" }: { className?: string }) {
       className={`character ${happy ? "is-happy" : ""} ${className}`}
       viewBox="40 62 932 884"
       role="img"
-      aria-label="Illustration of Öznur working on a laptop"
+      aria-label={t.hero.portrait}
     >
       <g stroke="var(--outline)" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round">
         <path

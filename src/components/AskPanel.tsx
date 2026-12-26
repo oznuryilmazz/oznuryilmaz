@@ -5,16 +5,20 @@ import { ArrowDownRight, CornerDownLeft, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useStream } from "@/components/fx/useStream";
-import { classify, intents, type Intent } from "@/data/assistant";
+import { useLang } from "@/components/LangProvider";
+import { classify, intents } from "@/data/assistant";
+import type { IntentId } from "@/i18n/en";
 
-type Turn = { id: number; question: string; intent: Intent };
+type Turn = { id: number; question: string; intent: IntentId | null };
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /** Streams the newest answer; earlier answers render in full. */
 function Answer({ turn, live, onDone }: { turn: Turn; live: boolean; onDone: () => void }) {
   const reduce = useReducedMotion() ?? false;
-  const { shown, done } = useStream(turn.intent.answer, { run: live, instant: !live || reduce, speed: 15, id: turn.id });
+  const { t } = useLang();
+  const intent = turn.intent && t.ask.intents[turn.intent];
+  const { shown, done } = useStream(intent ? intent.answer : t.ask.fallback, { run: live, instant: !live || reduce, speed: 15, id: turn.id });
   useEffect(() => {
     if (done && live) onDone();
   }, [done, live, onDone]);
@@ -24,15 +28,15 @@ function Answer({ turn, live, onDone }: { turn: Turn; live: boolean; onDone: () 
         {shown}
         {!done && <span className="caret" />}
       </p>
-      {done && turn.intent.link && (
+      {done && intent && (
         <motion.a
-          href={turn.intent.link.href}
+          href={intents.find((i) => i.id === turn.intent)?.href}
           className="ask-link"
           initial={live ? { opacity: 0, y: 6 } : false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease }}
         >
-          {turn.intent.link.label}
+          {intent.link}
           <ArrowDownRight size={15} />
         </motion.a>
       )}
@@ -41,6 +45,7 @@ function Answer({ turn, live, onDone }: { turn: Turn; live: boolean; onDone: () 
 }
 
 export default function AskPanel() {
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
@@ -51,7 +56,7 @@ export default function AskPanel() {
 
   const ask = useCallback((q: string, intent = classify(q)) => {
     if (!q.trim()) return;
-    setTurns((t) => [...t, { id: (t.at(-1)?.id ?? 0) + 1, question: q.trim(), intent }].slice(-6));
+    setTurns((all) => [...all, { id: (all.at(-1)?.id ?? 0) + 1, question: q.trim(), intent }].slice(-6));
     setDraft("");
     setStreaming(true);
   }, []);
@@ -108,7 +113,7 @@ export default function AskPanel() {
         transition={{ delay: 1.6, duration: 0.5, ease }}
       >
         <Image className="ask-face" src="/images/45763003.png" alt="" width={40} height={40} />
-        <span>Ask me</span>
+        <span>{t.ask.trigger}</span>
         <kbd aria-hidden>/</kbd>
       </motion.button>
 
@@ -118,7 +123,7 @@ export default function AskPanel() {
             id="ask-panel"
             className="ask-panel"
             role="dialog"
-            aria-label="Ask about my work"
+            aria-label={t.ask.title}
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
@@ -127,10 +132,10 @@ export default function AskPanel() {
             <header className="ask-head">
               <Image className="ask-face" src="/images/45763003.png" alt="" width={40} height={40} />
               <div>
-                <p className="ask-title">Ask about my work</p>
-                <p className="ask-subtitle">Answers come from my portfolio</p>
+                <p className="ask-title">{t.ask.title}</p>
+                <p className="ask-subtitle">{t.ask.subtitle}</p>
               </div>
-              <button className="icon-button" onClick={() => setOpen(false)} aria-label="Close">
+              <button className="icon-button" onClick={() => setOpen(false)} aria-label={t.ask.close}>
                 <X size={16} />
               </button>
             </header>
@@ -138,10 +143,7 @@ export default function AskPanel() {
             <div className="ask-log" ref={logRef} aria-live="polite">
               {turns.length === 0 && (
                 <div className="ask-a ask-hello">
-                  <p>
-                    Hi, I&apos;m Öznur. Ask me about my projects, experience or stack, or pick a
-                    question below.
-                  </p>
+                  <p>{t.ask.hello}</p>
                 </div>
               )}
               {turns.map((turn, i) => (
@@ -152,10 +154,10 @@ export default function AskPanel() {
               ))}
             </div>
 
-            <div className="ask-suggestions" aria-label="Suggested questions">
-              {intents.map((intent) => (
-                <button key={intent.prompt} type="button" onClick={() => ask(intent.prompt, intent)} disabled={streaming}>
-                  {intent.prompt}
+            <div className="ask-suggestions" aria-label={t.ask.suggestions}>
+              {intents.map(({ id }) => (
+                <button key={id} type="button" onClick={() => ask(t.ask.intents[id].prompt, id)} disabled={streaming}>
+                  {t.ask.intents[id].prompt}
                 </button>
               ))}
             </div>
@@ -168,17 +170,17 @@ export default function AskPanel() {
               }}
             >
               <label htmlFor="ask-field" className="sr-only">
-                Your question
+                {t.ask.label}
               </label>
               <input
                 id="ask-field"
                 ref={inputRef}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="Type a question"
+                placeholder={t.ask.placeholder}
                 autoComplete="off"
               />
-              <button type="submit" aria-label="Send" disabled={!draft.trim() || streaming}>
+              <button type="submit" aria-label={t.ask.send} disabled={!draft.trim() || streaming}>
                 <CornerDownLeft size={16} />
               </button>
             </form>

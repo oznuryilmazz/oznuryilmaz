@@ -4,11 +4,13 @@ import { ArrowRight } from "lucide-react";
 import { useRef, useState } from "react";
 import Character from "@/components/Character";
 import FlexText from "@/components/fx/FlexText";
+import { useLang } from "@/components/LangProvider";
 import { useMood } from "@/components/MoodProvider";
-import { classify, fallback, openAssistant } from "@/data/assistant";
+import { classify, openAssistant } from "@/data/assistant";
 import { presets, readMood, type Mood } from "@/data/moods";
 
 const Hero = () => {
+  const { t } = useLang();
   const { mood, setMood } = useMood();
   const [draft, setDraft] = useState("");
   const [reply, setReply] = useState("");
@@ -24,58 +26,55 @@ const Hero = () => {
     e.preventDefault();
     const text = draft.trim();
     if (!text) return inputRef.current?.focus();
-    const result = readMood(text);
-    if (result) {
-      apply(result.mood, result.reply, inputRef.current);
+    const wish = readMood(text);
+    if (wish) {
+      apply(wish, t.moods[wish.name].reply, inputRef.current);
       setDraft("");
-    } else if (classify(text) !== fallback) {
+    } else if (classify(text)) {
       openAssistant(text);
       setReply("");
       setDraft("");
     } else {
-      setReply("I don't know that one yet. Try a colour, or a word like calm, loud or dark.");
+      setReply(t.hero.unknown);
     }
   };
 
   return (
     <section id="home" className="hero">
-      <h1 className="sr-only">Öznur Yılmaz, senior frontend developer in Istanbul</h1>
+      <h1 className="sr-only">{t.hero.heading}</h1>
       <FlexText lines={["ÖZNUR", "YILMAZ"]} className="hero-name" maxVh={0.325} />
 
       <div className="hero-foot">
         <div className="hero-copy">
-          <p className="hero-intro">
-            Senior frontend developer in Istanbul. I build fast, accessible interfaces with React, Next.js and
-            Vue. This one takes requests.
-          </p>
+          <p className="hero-intro">{t.hero.intro}</p>
 
           <form className="wish" onSubmit={submit}>
-            <label htmlFor="wish">Make this page feel</label>
+            <label htmlFor="wish">{t.hero.wish}</label>
             <div className="wish-field">
               <input
                 id="wish"
                 ref={inputRef}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="calm, retro, ocean blue"
+                placeholder={t.hero.placeholder}
                 autoComplete="off"
                 enterKeyHint="go"
               />
-              <button type="submit" aria-label="Restyle the page">
+              <button type="submit" aria-label={t.hero.submit}>
                 <ArrowRight size={20} />
               </button>
             </div>
           </form>
 
-          <div className="wish-presets" role="group" aria-label="Page moods">
+          <div className="wish-presets" role="group" aria-label={t.hero.presets}>
             {presets.map((p) => (
               <button
                 key={p.name}
                 type="button"
                 aria-pressed={mood.name === p.name}
-                onClick={(e) => apply({ name: p.name }, p.reply, e.currentTarget)}
+                onClick={(e) => apply({ name: p.name }, t.moods[p.name].reply, e.currentTarget)}
               >
-                {p.label}
+                {t.moods[p.name].label}
               </button>
             ))}
           </div>

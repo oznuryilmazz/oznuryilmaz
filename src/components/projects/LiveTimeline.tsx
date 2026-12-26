@@ -2,11 +2,11 @@
 
 import { useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { useLang } from "@/components/LangProvider";
+import { languages, type Lang } from "@/i18n/languages";
 
 type Kind = "song" | "ad" | "stock" | "special";
 type Slot = { id: number; name: Record<Lang, string>; kind: Kind; start: number; end: number };
-
-type Lang = "en" | "tr";
 
 const COPY = {
   en: {
@@ -23,20 +23,27 @@ const COPY = {
     label: "Örnek şarkı ve reklamlarla canlı yayın akışı",
     kinds: { song: "Şarkı", ad: "Reklam", stock: "Stok", special: "Özel gün" },
   },
+  de: {
+    title: "Sendeablauf",
+    live: "Live",
+    switch: "Sprache des Panels",
+    label: "Live-Sendeablauf mit Beispielsongs und Werbung",
+    kinds: { song: "Song", ad: "Werbung", stock: "Standard", special: "Festtag" },
+  },
 } satisfies Record<Lang, { title: string; live: string; switch: string; label: string; kinds: Record<Kind, string> }>;
 
 // Made-up programme: the real panel holds customers' campaigns.
 const PROGRAMME: [Record<Lang, string>, Kind, number][] = [
-  [{ en: "Morning Light", tr: "Sabah Işığı" }, "song", 194],
-  [{ en: "Weekend offer", tr: "Hafta sonu fırsatı" }, "ad", 30],
-  [{ en: "Slow Harbour", tr: "Sakin Liman" }, "song", 221],
-  [{ en: "Paper Lanterns", tr: "Kâğıt Fenerler" }, "song", 178],
-  [{ en: "Store hours", tr: "Mağaza saatleri" }, "stock", 25],
-  [{ en: "City After Rain", tr: "Yağmurdan Sonra" }, "song", 206],
-  [{ en: "New Year greeting", tr: "Yeni yıl mesajı" }, "special", 40],
-  [{ en: "Golden Hour", tr: "Altın Saat" }, "song", 187],
-  [{ en: "Coffee of the day", tr: "Günün kahvesi" }, "ad", 30],
-  [{ en: "Blue Window", tr: "Mavi Pencere" }, "song", 215],
+  [{ en: "Morning Light", tr: "Sabah Işığı", de: "Morgenlicht" }, "song", 194],
+  [{ en: "Weekend offer", tr: "Hafta sonu fırsatı", de: "Wochenendangebot" }, "ad", 30],
+  [{ en: "Slow Harbour", tr: "Sakin Liman", de: "Stiller Hafen" }, "song", 221],
+  [{ en: "Paper Lanterns", tr: "Kâğıt Fenerler", de: "Papierlaternen" }, "song", 178],
+  [{ en: "Store hours", tr: "Mağaza saatleri", de: "Öffnungszeiten" }, "stock", 25],
+  [{ en: "City After Rain", tr: "Yağmurdan Sonra", de: "Stadt nach dem Regen" }, "song", 206],
+  [{ en: "New Year greeting", tr: "Yeni yıl mesajı", de: "Neujahrsgruß" }, "special", 40],
+  [{ en: "Golden Hour", tr: "Altın Saat", de: "Goldene Stunde" }, "song", 187],
+  [{ en: "Coffee of the day", tr: "Günün kahvesi", de: "Kaffee des Tages" }, "ad", 30],
+  [{ en: "Blue Window", tr: "Mavi Pencere", de: "Blaues Fenster" }, "song", 215],
 ];
 const LOOP = PROGRAMME.reduce((sum, [, , length]) => sum + length, 0);
 
@@ -68,7 +75,7 @@ export default function LiveTimeline() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref);
   const [now, setNow] = useState(0);
-  const [lang, setLang] = useState<Lang>("en");
+  const [lang, setLang] = useState<Lang>(useLang().lang);
   const t = COPY[lang];
   const origin = useRef(0);
 
@@ -98,9 +105,9 @@ export default function LiveTimeline() {
               {clock(now)}:{two(now % 60)}
             </span>
             <span className="air-lang" role="group" aria-label={t.switch}>
-              {(["tr", "en"] as const).map((l) => (
-                <button key={l} type="button" aria-pressed={lang === l} aria-label={l === "tr" ? "Türkçe" : "English"} onClick={() => setLang(l)}>
-                  {l.toUpperCase()}
+              {languages.map(({ code, name }) => (
+                <button key={code} type="button" aria-pressed={lang === code} aria-label={name} onClick={() => setLang(code)}>
+                  {code.toUpperCase()}
                 </button>
               ))}
             </span>

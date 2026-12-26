@@ -3,6 +3,9 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { useState } from "react";
+import { useLang } from "@/components/LangProvider";
+import type { Copy } from "@/i18n";
+import { count } from "@/i18n/text";
 
 const experiences = [
   {
@@ -187,13 +190,13 @@ const experiences = [
 ];
 
 /** Live duration for the current role, e.g. "2 yrs 10 mos". */
-const durationSince = (ym: string) => {
+const durationSince = (ym: string, t: Copy["work"]) => {
   const [y, m] = ym.split("-").map(Number);
   const now = new Date();
   const months = (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m) + 1;
   const yrs = Math.floor(months / 12);
   const mos = months % 12;
-  return [yrs && `${yrs} yr${yrs > 1 ? "s" : ""}`, mos && `${mos} mo${mos > 1 ? "s" : ""}`].filter(Boolean).join(" ");
+  return [yrs && count(yrs, t.years), mos && count(mos, t.months)].filter(Boolean).join(" ");
 };
 
 const START = 2017;
@@ -205,15 +208,16 @@ const pct = (year: number) => ((year - START) / (END - START)) * 100;
 const ease = [0.22, 1, 0.36, 1] as const;
 
 const Work = () => {
+  const t = useLang().t.work;
   const reduce = useReducedMotion();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
     <section id="experience" className="work">
       <div className="shell">
-        <h2 className="title">Nine teams, to scale.</h2>
+        <h2 className="title">{t.title}</h2>
         <p className="lead work-lead">
-          Each bar is the real length of the job. Open one to see what I did.
+          {t.lead}
         </p>
 
         <div className="career">
@@ -225,7 +229,9 @@ const Work = () => {
             ))}
           </div>
           <ol>
-            {experiences.map((exp, index) => {
+            {experiences.map((base, index) => {
+              // The texts above are the English ones; other languages replace what differs.
+              const exp = { ...base, ...t.jobs[index] };
               const isOpen = openIndex === index;
               const panelId = `exp-panel-${index}`;
               const left = pct(exp.from);
@@ -251,7 +257,7 @@ const Work = () => {
                       <span className="career-when">
                         {exp.period}
                         <small suppressHydrationWarning>
-                          {"since" in exp && exp.since ? durationSince(exp.since) : exp.duration}
+                          {"since" in exp && exp.since ? durationSince(exp.since, t) : exp.duration}
                         </small>
                       </span>
                       <Plus size={20} className="career-toggle" aria-hidden />
@@ -276,7 +282,7 @@ const Work = () => {
                           <li key={item}>{item}</li>
                         ))}
                       </ul>
-                      <ul className="chips" aria-label="Skills used">
+                      <ul className="chips" aria-label={t.skills}>
                         {exp.skills.map((skill) => (
                           <li key={skill}>{skill}</li>
                         ))}

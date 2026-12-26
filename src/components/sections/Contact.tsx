@@ -2,15 +2,17 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { useLang } from "@/components/LangProvider";
 import FlexText from "@/components/fx/FlexText";
 import { ArrowUp, ArrowUpRight, Check, Copy, Download, Github, Linkedin, Phone } from "lucide-react";
+import { fill } from "@/i18n/text";
 
 const EMAIL = "yilmazoznur53@gmail.com";
 
 const links = [
   { icon: Linkedin, label: "LinkedIn", detail: "in/oznuryilmazz", href: "https://www.linkedin.com/in/oznuryilmazz/" },
   { icon: Github, label: "GitHub", detail: "oznuryilmazz", href: "https://github.com/oznuryilmazz" },
-  { icon: Phone, label: "Phone", detail: "+90 530 882 77 53", href: "tel:+905308827753" },
+  { icon: Phone, label: null, detail: "+90 530 882 77 53", href: "tel:+905308827753" },
 ];
 
 const useIstanbulTime = () => {
@@ -26,6 +28,7 @@ const useIstanbulTime = () => {
 };
 
 const Contact = () => {
+  const { t } = useLang();
   const [copied, setCopied] = useState(false);
   const time = useIstanbulTime();
 
@@ -42,11 +45,9 @@ const Contact = () => {
   return (
     <section id="contact" className="contact">
       <div className="shell">
-        <h2 className="sr-only">Let&apos;s talk</h2>
-        <FlexText lines={["LET’S\u00a0TALK"]} className="contact-name" maxVh={0.42} />
-        <p className="lead contact-sub">
-          Open to senior frontend roles, freelance projects and good ideas. Write to me and I&apos;ll reply within a day.
-        </p>
+        <h2 className="sr-only">{t.contact.heading}</h2>
+        <FlexText lines={[t.contact.big.replace(" ", "\u00a0")]} className="contact-name" maxVh={0.42} />
+        <p className="lead contact-sub">{t.contact.lead}</p>
 
         <div className="contact-email">
           <a href={`mailto:${EMAIL}`} className="contact-email-address">
@@ -63,22 +64,22 @@ const Contact = () => {
                 style={{ display: "inline-flex", gap: "0.5rem", alignItems: "center" }}
               >
                 {copied ? <Check size={16} /> : <Copy size={16} />}
-                {copied ? "Copied" : "Copy email"}
+                {copied ? t.contact.copied : t.contact.copy}
               </motion.span>
             </AnimatePresence>
           </button>
           <a href="/oznur-yilmaz-cv.pdf" target="_blank" rel="noopener noreferrer" className="button-solid">
             <Download size={16} />
-            Download CV
+            {t.nav.cv}
           </a>
         </div>
 
         <ul className="contact-links">
           {links.map(({ icon: Icon, label, detail, href }) => (
-            <li key={label}>
+            <li key={href}>
               <a href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                 <Icon size={18} />
-                <span className="contact-link-label">{label}</span>
+                <span className="contact-link-label">{label ?? t.contact.phone}</span>
                 <span className="contact-link-detail">{detail}</span>
                 <ArrowUpRight size={18} className="contact-link-arrow" />
               </a>
@@ -88,10 +89,11 @@ const Contact = () => {
 
         <footer className="footer">
           <p>
-            Istanbul{time ? `, ${time} local time` : ""}
+            {t.contact.city}
+            {time && `, ${fill(t.contact.time, { time })}`}
           </p>
-          <p>© {new Date().getFullYear()} Öznur Yılmaz. Designed and built by me with Next.js.</p>
-          <a href="#home" className="icon-button" aria-label="Back to top">
+          <p>© {new Date().getFullYear()} Öznur Yılmaz. {t.contact.made}</p>
+          <a href="#home" className="icon-button" aria-label={t.contact.top}>
             <ArrowUp size={16} />
           </a>
         </footer>

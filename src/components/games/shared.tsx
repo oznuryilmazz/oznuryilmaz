@@ -2,6 +2,8 @@
 
 import { ArrowDown, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLang } from "@/components/LangProvider";
+import { fill } from "@/i18n/text";
 
 /** Best score per game, kept in this browser only. */
 export function useBest(game: string) {
@@ -27,6 +29,7 @@ export function useBest(game: string) {
 }
 
 export function Result({ score, message, best, onAgain }: { score: string; message: string; best: string; onAgain: () => void }) {
+  const { t } = useLang();
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   return (
@@ -36,14 +39,14 @@ export function Result({ score, message, best, onAgain }: { score: string; messa
       <div className="game-actions">
         <button ref={ref} type="button" className="button-solid" onClick={onAgain}>
           <RotateCcw size={16} />
-          Play again
+          {t.play.again}
         </button>
         <a href="#contact" className="button-ghost">
-          Tell me your score
+          {t.play.tell}
           <ArrowDown size={16} />
         </a>
       </div>
-      <p>Your best: {best}</p>
+      <p>{fill(t.play.best, { score: best })}</p>
     </div>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useLang } from "@/components/LangProvider";
+import { count } from "@/i18n/text";
 import { FIELD_H, useField, useLoop } from "./field";
 import { Result, useBest } from "./shared";
 
@@ -26,9 +28,8 @@ const fresh = (): World => ({
   ending: 0,
 });
 
-const layers = (n: number) => `${n} ${n === 1 ? "layer" : "layers"}`;
-const verdict = (n: number) =>
-  n >= 25 ? "Now that's a full stack." : n >= 10 ? "Solid architecture. It might even scale." : "A bit of a legacy stack. Refactor?";
+/** Index into the verdicts, from modest to great. */
+const grade = (n: number) => (n >= 25 ? 2 : n >= 10 ? 1 : 0);
 
 const Slab = ({ x, y, w, tone }: { x: number; y: number; w: number; tone: number }) => (
   <g transform={`translate(${x} ${y})`}>
@@ -44,6 +45,7 @@ const Slab = ({ x, y, w, tone }: { x: number; y: number; w: number; tone: number
 );
 
 export default function FullStack() {
+  const t = useLang().t.play.stack;
   const { ref, visible, width } = useField<HTMLButtonElement>();
   const [over, setOver] = useState(false);
   const world = useRef<World>(fresh());
@@ -113,20 +115,20 @@ export default function FullStack() {
     setOver(false);
   };
 
-  if (over) return <Result score={layers(score)} message={verdict(score)} best={layers(best)} onAgain={again} />;
+  if (over) return <Result score={count(score, t.unit)} message={t.verdicts[grade(score)]} best={count(best, t.unit)} onAgain={again} />;
 
   return (
     <div className="game-play">
-      <p className="game-hint">{score ? "Line it up. What hangs over gets cut." : "Tap to drop the block on the stack."}</p>
+      <p className="game-hint">{score ? t.playing : t.ready}</p>
       <p className="game-hud" aria-live="polite">
-        <span>{layers(score)}</span>
-        <span>{view.perfect > 0 ? "Perfect!" : ""}</span>
+        <span>{count(score, t.unit)}</span>
+        <span>{view.perfect > 0 ? t.perfect : ""}</span>
       </p>
       <button
         ref={ref}
         type="button"
         className="field"
-        aria-label="Drop the block"
+        aria-label={t.drop}
         onPointerDown={(e) => e.button === 0 && drop()}
         // detail is 0 only for the keyboard; the pointer has already dropped it.
         onClick={(e) => e.detail === 0 && drop()}

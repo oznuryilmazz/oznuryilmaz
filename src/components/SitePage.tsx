@@ -7,18 +7,20 @@ import Play from "@/components/sections/Play";
 import Contact from "@/components/sections/Contact";
 import AskPanel from "@/components/AskPanel";
 import SmoothScroll from "@/components/fx/SmoothScroll";
+import { getCopy, type Lang } from "@/i18n";
 
-export default function Home() {
+export default function SitePage({ lang }: { lang: Lang }) {
+  const t = getCopy(lang);
   return (
     <>
       <a href="#about" className="skip-link">
-        Skip to content
+        {t.skip}
       </a>
       <SmoothScroll />
       <Navigation />
       <main>
         <Hero />
-        <About />
+        <About t={t.about} />
         <Work />
         <Projects />
         <Play />

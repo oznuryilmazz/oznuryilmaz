@@ -1,6 +1,8 @@
 "use client";
 
 import { memo, useEffect, useRef, useState } from "react";
+import { useLang } from "@/components/LangProvider";
+import { count } from "@/i18n/text";
 import { FIELD_H, useField, useLoop } from "./field";
 import { Result, useBest } from "./shared";
 
@@ -41,9 +43,8 @@ const fresh = (width: number): World => ({
 });
 
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
-const cups = (n: number) => `${n} ${n === 1 ? "coffee" : "coffees"}`;
-const verdict = (n: number) =>
-  n >= 40 ? "Fully caffeinated. Ship everything." : n >= 15 ? "Enough coffee to get through a sprint." : "That's one slow Monday. Another cup?";
+/** Index into the verdicts, from modest to great. */
+const grade = (n: number) => (n >= 40 ? 2 : n >= 15 ? 1 : 0);
 
 const Cup = () => (
   <g stroke="var(--outline)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -101,6 +102,7 @@ const Waiter = memo(function Waiter({ mood }: { mood: Mood }) {
 });
 
 export default function CoffeeRun() {
+  const t = useLang().t.play.coffee;
   const { ref, visible, width } = useField<HTMLDivElement>();
   const [phase, setPhase] = useState<"ready" | "play" | "over">("ready");
   const [view, setView] = useState<World | null>(null);
@@ -201,21 +203,21 @@ export default function CoffeeRun() {
   };
 
   if (phase === "over" && view)
-    return <Result score={cups(view.score)} message={verdict(view.score)} best={cups(best)} onAgain={again} />;
+    return <Result score={count(view.score, t.unit)} message={t.verdicts[grade(view.score)]} best={count(best, t.unit)} onAgain={again} />;
 
   return (
     <div className="game-play">
-      <p className="game-hint">{phase === "ready" ? "Tap to start, then slide to catch the coffee." : "Catch the coffee. Dodge the bugs."}</p>
+      <p className="game-hint">{phase === "ready" ? t.ready : t.playing}</p>
       <p className="game-hud">
-        <span>{cups(view?.score ?? 0)}</span>
-        <span>{view?.lives === 1 ? "1 life left" : `${view?.lives ?? LIVES} lives left`}</span>
+        <span>{count(view?.score ?? 0, t.unit)}</span>
+        <span>{count(view?.lives ?? LIVES, t.lives)}</span>
       </p>
       <div
         ref={ref}
         className="field"
         data-playing={phase === "play" || undefined}
         role="application"
-        aria-label="Coffee run. Use the left and right arrow keys to move."
+        aria-label={t.field}
         tabIndex={0}
         onPointerDown={(e) => {
           if (e.button) return;
