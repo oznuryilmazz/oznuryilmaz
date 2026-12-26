@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import Image from "next/image";
 import { useRef } from "react";
 import { ArrowUpRight, Github } from "lucide-react";
+import LiveTimeline from "@/components/projects/LiveTimeline";
 import projects from "@/data/projects.json";
 
 type Project = (typeof projects)[number];
@@ -89,15 +90,19 @@ const ProjectCard = ({ project, index }: { project: Project; index: number }) =>
           onBlur={pause}
         >
           <div className="screen">
-            {/* Tall captures scroll through the whole page on hover. */}
-            <Image
-              className="screen-page"
-              src={project.desktopImage}
-              alt={`${project.title}, desktop view`}
-              width={1440}
-              height={736}
-              sizes="(max-width: 960px) 90vw, 58vw"
-            />
+            {/* Tall captures scroll through the whole page on hover, or as you scroll by on touch. */}
+            {project.widget === "timeline" ? (
+              <LiveTimeline />
+            ) : (
+              <Image
+                className="screen-page"
+                src={project.desktopImage}
+                alt={`${project.title}, desktop view`}
+                width={1440}
+                height={736}
+                sizes="(max-width: 960px) 90vw, 58vw"
+              />
+            )}
             {project.preview &&
               (isGif ? (
                 <img className="screen-preview" src={project.preview} alt="" aria-hidden loading="lazy" />

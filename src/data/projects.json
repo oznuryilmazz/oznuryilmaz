@@ -15,8 +15,8 @@
     ],
     "github": "",
     "demo": "https://www.komun.com",
-    "desktopImage": "/images/projects/komun-desktop.jpg",
-    "mobileImage": "/images/projects/komun-mobile.jpg",
+    "desktopImage": "/images/projects/komun-desktop-full.jpg",
+    "mobileImage": "/images/projects/komun-mobile-full.jpg",
     "preview": "",
     "live": true
   },
@@ -36,6 +36,7 @@
     "github": "https://github.com/oznuryilmazz/ai-music-dashboard",
     "demo": "https://panel.aimusic.com.tr/",
     "desktopImage": "/images/darkmode_aimusic.png",
+    "widget": "timeline",
     "mobileImage": "",
     "preview": "",
     "live": true
@@ -91,8 +92,8 @@
     ],
     "github": "",
     "demo": "https://pix-organizasyon.vercel.app",
-    "desktopImage": "/images/projects/pix-organizasyon-desktop.jpg",
-    "mobileImage": "/images/projects/pix-organizasyon-mobile.jpg",
+    "desktopImage": "/images/projects/pix-organizasyon-desktop-full.jpg",
+    "mobileImage": "/images/projects/pix-organizasyon-mobile-full.jpg",
     "preview": "",
     "live": true
   },
@@ -110,8 +111,8 @@
     ],
     "github": "",
     "demo": "",
-    "desktopImage": "/images/projects/digital-invitations-desktop.jpg",
-    "mobileImage": "/images/projects/digital-invitations-mobile.jpg",
+    "desktopImage": "/images/projects/digital-invitations-desktop-full.jpg",
+    "mobileImage": "/images/projects/digital-invitations-mobile-full.jpg",
     "preview": "",
     "live": false
   },

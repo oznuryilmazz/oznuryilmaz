@@ -75,7 +75,7 @@ async function screenshot(browser, project, kind) {
   const mobile = kind === "mobile";
   const context = await browser.newContext({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
-    deviceScaleFactor: 2,
+    deviceScaleFactor: mobile ? 1.5 : 1.1,
     isMobile: mobile,
     hasTouch: mobile,
     colorScheme: "dark",
@@ -84,8 +84,11 @@ async function screenshot(browser, project, kind) {
   const page = await context.newPage();
   await page.goto(project.demo, { waitUntil: "domcontentloaded", timeout: 45000 });
   await settle(page);
-  const file = `${project.slug}-${kind}.jpg`;
-  await page.screenshot({ path: join(outDir, file), type: "jpeg", quality: 82 });
+  const file = `${project.slug}-${kind}-full.jpg`;
+  // The whole page, because the cards scroll through it. Very long pages are cut off.
+  const { width, height } = await page.evaluate(() => ({ width: window.innerWidth, height: document.documentElement.scrollHeight }));
+  const clip = { x: 0, y: 0, width, height: Math.min(height, 8000) };
+  await page.screenshot({ path: join(outDir, file), type: "jpeg", quality: 78, fullPage: true, clip });
   await context.close();
   return `/images/projects/${file}`;
 }

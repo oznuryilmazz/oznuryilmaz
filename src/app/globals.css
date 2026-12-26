@@ -791,7 +791,25 @@ button {
   .project-visual:hover .screen-page,
   .project-visual:focus-visible .screen-page {
     transform: translateY(calc(-100% + 100cqh));
-    transition: transform 7s cubic-bezier(0.4, 0, 0.4, 1);
+    transition: transform 14s cubic-bezier(0.4, 0, 0.6, 1);
+  }
+}
+/* No hover on touch screens, so the page scrolls as its card passes by. */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .project-visual {
+      view-timeline: --visual;
+    }
+    .screen-page {
+      animation: page-scroll linear both;
+      animation-timeline: --visual;
+      animation-range: contain 0% exit 60%;
+    }
+  }
+}
+@keyframes page-scroll {
+  to {
+    transform: translateY(calc(-100% + 100cqh));
   }
 }
 .screen-preview {
@@ -807,6 +825,230 @@ button {
 .project-visual:hover .screen-preview,
 .project-visual:focus-visible .screen-preview {
   opacity: 1;
+}
+
+/* AI Music broadcast timeline. Colours are the product's own, so they ignore the site's mood. */
+.air {
+  --song: #2fb37a;
+  --ad: #4b8bf5;
+  --stock: #8a97ad;
+  --special: #a678f0;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: clamp(0.75rem, 3.2cqh, 1.5rem);
+  padding: clamp(0.9rem, 3.2cqw, 2rem);
+  background: #101728;
+  color: #f2f5fb;
+  font-size: clamp(0.8rem, 1.9cqw, 1rem);
+  line-height: 1.3;
+}
+.air [data-kind="song"] {
+  --kind: var(--song);
+}
+.air [data-kind="ad"] {
+  --kind: var(--ad);
+}
+.air [data-kind="stock"] {
+  --kind: var(--stock);
+}
+.air [data-kind="special"] {
+  --kind: var(--special);
+}
+.air-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.air-head strong {
+  font-size: 1.25em;
+  font-weight: 600;
+}
+.air-live {
+  padding: 0.1em 0.6em;
+  border-radius: 99px;
+  background: #d63c4a;
+  font-weight: 600;
+  animation: air-pulse 1.6s ease-in-out infinite;
+}
+.air-clock {
+  margin-left: auto;
+  font-size: 1.25em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.air-ruler {
+  position: relative;
+  height: clamp(5rem, 24cqh, 7rem);
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #1a2338;
+}
+.air-track {
+  position: absolute;
+  inset: 0;
+  transition: transform 1s linear;
+}
+.air-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 0.35rem 0 0 0.4rem;
+  border-left: 1px solid #33405e;
+  color: #a9b5cc;
+  font-variant-numeric: tabular-nums;
+}
+.air-block {
+  position: absolute;
+  top: 1.9rem;
+  bottom: 0.5rem;
+  overflow: hidden;
+  padding: 0.5rem 0.6rem;
+  border-right: 2px solid #1a2338;
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--kind) 45%, #101728);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.air-block:not([data-kind="song"]) {
+  padding: 0;
+  background: var(--kind);
+}
+.air-block[data-live] {
+  box-shadow: inset 0 0 0 2px var(--kind);
+}
+.air-now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #ff5a68;
+}
+.air-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: clamp(0.75rem, 3cqw, 2rem);
+  min-height: 0;
+}
+.air-player {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  min-height: 0;
+  padding: 1.1rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(150deg, #2f6fe0, #1b2a6b);
+}
+.air-player strong {
+  font-size: 1.25em;
+  font-weight: 600;
+}
+.air-player p {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.air-bars {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 0.3rem;
+  min-height: 0;
+  max-height: 4rem;
+  margin-top: auto;
+}
+.air-bars i {
+  width: 0.45rem;
+  height: 100%;
+  border-radius: 99px;
+  background: #7fd8ff;
+  transform: scaleY(0.3);
+  transform-origin: bottom;
+  animation: air-bar 0.9s ease-in-out infinite alternate;
+}
+.air-bars i:nth-child(2) {
+  animation-duration: 0.7s;
+}
+.air-bars i:nth-child(3) {
+  animation-duration: 1.1s;
+}
+.air-bars i:nth-child(4) {
+  animation-duration: 0.6s;
+}
+.air-bars i:nth-child(5) {
+  animation-duration: 0.8s;
+}
+.air-progress {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #ffffff40;
+}
+.air-progress i {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform-origin: left;
+  transition: transform 1s linear;
+}
+.air-next {
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  min-height: 0;
+}
+.air-next li {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  min-height: 0;
+  border-top: 1px solid #2a3550;
+}
+.air-next li:first-child {
+  border-top: 0;
+}
+.air-next time {
+  color: #a9b5cc;
+  font-variant-numeric: tabular-nums;
+}
+.air-next li > span {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.air-next em {
+  margin-left: auto;
+  padding: 0.1em 0.65em;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--kind) 32%, #101728);
+  font-style: normal;
+  white-space: nowrap;
+}
+@keyframes air-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+@keyframes air-bar {
+  to {
+    transform: scaleY(1);
+  }
+}
+@container (max-width: 520px) {
+  .air-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .air-bars {
+    display: none;
+  }
+  .air-player {
+    padding: 0.8rem;
+    gap: 0.45rem;
+  }
 }
 
 /* Cards only stack where a whole card fits on screen. */
@@ -828,6 +1070,11 @@ button {
   }
   .phone {
     right: 0.75rem;
+  }
+}
+@media (max-width: 640px) {
+  .screen:has(.air) {
+    aspect-ratio: 0.8;
   }
 }
 
