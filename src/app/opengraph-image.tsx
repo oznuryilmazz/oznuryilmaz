@@ -20,7 +20,7 @@ export default async function OpengraphImage() {
           justifyContent: "space-between",
           padding: 64,
           background: "#ffd866",
-          color: "#1c0d18",
+          color: "#0d1b33",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
