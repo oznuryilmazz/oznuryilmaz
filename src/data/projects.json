@@ -55,5 +55,64 @@
     "mobileImage": "/images/mobile-nexus.jpeg",
     "preview": "",
     "live": false
+  },
+  {
+    "slug": "digital-invitations",
+    "title": "Digital Invitations",
+    "kind": "Invitation website",
+    "description": "A website for choosing and ordering digital wedding and henna night invitations, in Turkish, English and German. Each design opens with its own scene, such as a wax seal or a bed of roses, then shows the date, venue and schedule, and guests reply through WhatsApp.",
+    "tags": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Framer Motion"
+    ],
+    "github": "",
+    "demo": "",
+    "desktopImage": "/images/projects/digital-invitations-desktop.jpg",
+    "mobileImage": "/images/projects/digital-invitations-mobile.jpg",
+    "preview": "",
+    "live": false
+  },
+  {
+    "slug": "3d-nzl-website",
+    "title": "3D NZL",
+    "kind": "3D model store",
+    "description": "An online store for 3D models, textures and scenes, with product pages, likes, member accounts and a basket that leads into address and payment screens. A separate gallery presents interior design projects.",
+    "tags": [
+      "Next.js",
+      "React",
+      "Supabase",
+      "MUI Joy",
+      "Swiper",
+      "Formik"
+    ],
+    "github": "",
+    "demo": "",
+    "desktopImage": "/images/projects/3d-nzl-website-desktop.jpg",
+    "mobileImage": "/images/projects/3d-nzl-website-mobile.jpg",
+    "preview": "",
+    "live": false
+  },
+  {
+    "slug": "3d-nzl-dashboard",
+    "title": "3D NZL Dashboard",
+    "kind": "Admin dashboard",
+    "description": "The admin panel behind the 3D NZL store. It is where products get their photos, prices and dimensions, where categories and filters are organised, and where project galleries are managed.",
+    "tags": [
+      "Next.js",
+      "React",
+      "Supabase",
+      "MUI",
+      "ApexCharts",
+      "Formik"
+    ],
+    "github": "",
+    "demo": "",
+    "desktopImage": "/images/projects/3d-nzl-dashboard-desktop.jpg",
+    "mobileImage": "",
+    "preview": "",
+    "live": false
   }
 ]

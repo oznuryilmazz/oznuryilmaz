@@ -11,7 +11,7 @@ type Project = (typeof projects)[number];
 const Projects = () => (
   <section id="projects" className="projects">
     <div className="shell projects-head">
-      <h2 className="title">Things I’ve shipped.</h2>
+      <h2 className="title">My projects.</h2>
       <a href="https://github.com/oznuryilmazz" target="_blank" rel="noopener noreferrer" className="button-ghost">
         <Github size={18} />
         More on GitHub
@@ -41,6 +41,14 @@ const ProjectCard = ({ project, index }: { project: Project; index: number }) =>
     if (!reduce) videoRef.current?.play().catch(() => {});
   };
   const pause = () => videoRef.current?.pause();
+  // Private projects have nowhere to link to, so their picture is not a link.
+  const Visual = href ? "a" : "div";
+  const link = href && {
+    href,
+    target: "_blank",
+    rel: "noopener noreferrer",
+    "aria-label": project.live ? `Open ${project.title}` : `View ${project.title} source code`,
+  };
 
   return (
     <div className="stack-slot" ref={ref}>
@@ -54,28 +62,27 @@ const ProjectCard = ({ project, index }: { project: Project; index: number }) =>
               <li key={tag}>{tag}</li>
             ))}
           </ul>
-          <div className="project-actions">
-            {project.live && (
-              <a href={project.demo} target="_blank" rel="noopener noreferrer" className="button-solid">
-                Visit site
-                <ArrowUpRight size={18} />
-              </a>
-            )}
-            {project.github && (
-              <a href={project.github} target="_blank" rel="noopener noreferrer" className="button-ghost">
-                <Github size={18} />
-                Source code
-              </a>
-            )}
-          </div>
+          {href && (
+            <div className="project-actions">
+              {project.live && (
+                <a href={project.demo} target="_blank" rel="noopener noreferrer" className="button-solid">
+                  Visit site
+                  <ArrowUpRight size={18} />
+                </a>
+              )}
+              {project.github && (
+                <a href={project.github} target="_blank" rel="noopener noreferrer" className="button-ghost">
+                  <Github size={18} />
+                  Source code
+                </a>
+              )}
+            </div>
+          )}
         </div>
 
-        <a
+        <Visual
           className="project-visual"
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={project.live ? `Open ${project.title}` : `View ${project.title} source code`}
+          {...link}
           onPointerEnter={play}
           onPointerLeave={pause}
           onFocus={play}
@@ -99,11 +106,11 @@ const ProjectCard = ({ project, index }: { project: Project; index: number }) =>
               ))}
           </div>
           {project.mobileImage && (
-            <div className="phone">
+            <div className="phone max-[960px]:-bottom-2!">
               <Image className="screen-page" src={project.mobileImage} alt={`${project.title}, mobile view`} width={390} height={780} sizes="20vw" />
             </div>
           )}
-        </a>
+        </Visual>
       </motion.article>
     </div>
   );

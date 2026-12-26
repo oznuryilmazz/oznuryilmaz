@@ -44,7 +44,8 @@ if (!executablePath) {
 
 const hasFfmpeg = spawnSync("ffmpeg", ["-version"], { stdio: "ignore" }).status === 0;
 const projects = JSON.parse(readFileSync(dataPath, "utf8"));
-const selected = projects.filter((p) => !filters.length || filters.some((f) => p.slug.includes(f)));
+// Projects without a public address keep the pictures they have.
+const selected = projects.filter((p) => p.demo).filter((p) => !filters.length || filters.some((f) => p.slug.includes(f)));
 if (!selected.length) {
   console.error(`No project matches "${filters.join(", ")}". Slugs: ${projects.map((p) => p.slug).join(", ")}`);
   process.exit(1);
