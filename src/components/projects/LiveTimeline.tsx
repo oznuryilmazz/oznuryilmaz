@@ -109,7 +109,7 @@ export default function LiveTimeline() {
           <div className="air-ruler">
             <div className="air-track" style={{ transform: `translateX(-${pct(now - origin.current)})` }}>
               {Array.from({ length: 7 }, (_, i) => firstTick + i * 120).map((s) => (
-                <span key={s} className="air-tick" style={{ left: pct(s - origin.current + BEFORE) }}>
+                <span key={s} className="air-tick" data-minor={s % 240 !== 0 || undefined} style={{ left: pct(s - origin.current + BEFORE) }}>
                   {clock(s)}
                 </span>
               ))}
