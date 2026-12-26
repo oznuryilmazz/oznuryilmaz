@@ -5,8 +5,8 @@ import { useState } from "react";
 
 const loading = () => <div className="game-card" />;
 const games = [
-  { name: "Odd one out", hint: "Test your eye", Game: dynamic(() => import("@/components/games/OddOne"), { loading }) },
-  { name: "Kern it", hint: "Space the letters", Game: dynamic(() => import("@/components/games/KernIt"), { loading }) },
+  { name: "Coffee run", hint: "Catch every cup", Game: dynamic(() => import("@/components/games/CoffeeRun"), { loading }) },
+  { name: "Full stack", hint: "One tap, stack it high", Game: dynamic(() => import("@/components/games/FullStack"), { loading }) },
   { name: "Bug hunt", hint: "20 seconds, be quick", Game: dynamic(() => import("@/components/games/BugHunt"), { loading }) },
 ];
 
@@ -19,7 +19,7 @@ const Play = () => {
       <div className="shell play-layout">
         <div>
           <h2 className="title">Take a break.</h2>
-          <p className="lead play-lead">Three tiny games about the things I look at all day.</p>
+          <p className="lead play-lead">Three tiny games about coffee, stacks and bugs.</p>
           <div className="play-list" role="group" aria-label="Choose a game">
             {games.map((g, i) => (
               <button key={g.name} type="button" aria-pressed={active === i} onClick={() => setActive(i)}>

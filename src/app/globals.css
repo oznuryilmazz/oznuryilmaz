@@ -1218,74 +1218,38 @@ button {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.game-next {
-  align-self: center;
-}
-
-.odd-grid,
 .bug-grid {
   display: grid;
   width: min(100%, 25rem);
   aspect-ratio: 1;
   margin: auto;
 }
-.odd-grid button {
-  padding: 7%;
-  border-radius: 12%;
+
+.field {
+  flex: 1;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  border-radius: var(--r);
+  background: var(--bg);
+  overflow: hidden;
+  cursor: pointer;
+  /* Swiping up or down still scrolls the page until a game is running. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.odd-grid button > span {
+.field[data-playing] {
+  touch-action: none;
+}
+button.field {
+  touch-action: manipulation;
+}
+.field svg {
   display: block;
   width: 100%;
   height: 100%;
-}
-.odd-grid button[data-miss] {
-  opacity: 0.35;
-}
-.odd-grid button[data-answer] {
-  outline: 3px solid var(--ink);
-}
-
-.kern-box {
-  position: relative;
-  flex: 1;
-  display: grid;
-  place-items: center;
-}
-.kern-probe,
-.kern-word {
-  font-family: var(--font-display);
-  font-weight: var(--w);
-  line-height: 1;
-}
-.kern-probe {
-  position: absolute;
-  visibility: hidden;
-  font-size: 100px;
-  white-space: nowrap;
-  left: 0;
-  top: 0;
-}
-.kern-word {
-  position: relative;
-  height: 1em;
-}
-.kern-word > * {
-  position: absolute;
-  left: 0;
-  top: 0;
-  line-height: 1;
-}
-.kern-word button {
-  cursor: ew-resize;
-  touch-action: none;
-}
-.kern-word button:disabled {
-  cursor: default;
-}
-.kern-ghost {
-  color: transparent;
-  -webkit-text-stroke: 2px var(--shirt);
-  pointer-events: none;
 }
 
 .bug-grid {
@@ -1333,7 +1297,6 @@ button {
   .stage {
     height: 32rem;
   }
-  .odd-grid,
   .bug-grid {
     width: min(100%, 21.5rem);
   }
