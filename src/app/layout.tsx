@@ -21,7 +21,7 @@ const instrument = Instrument_Sans({
 // Applies the saved mood before first paint so the page never flashes another palette.
 const moodScript = `(function(){var d=document.documentElement;d.dataset.mood="original";try{var m=JSON.parse(localStorage.getItem("mood"));if(m&&/^(original|calm|retro|night|custom)$/.test(m.name)){d.dataset.mood=m.name;if(typeof m.hue==="number")d.style.setProperty("--hue",m.hue)}}catch(e){}})();`;
 
-export const viewport: Viewport = { themeColor: "#8ec5ff" };
+export const viewport: Viewport = { themeColor: "#ffb3de" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

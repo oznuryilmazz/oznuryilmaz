@@ -6,18 +6,18 @@
    from a single hue. */
 
 :root {
-  /* Sky blue sets off the illustration's blonde hair and pink shirt. */
-  --bg: #8ec5ff;
-  --paper: #f5f9ff;
-  --ink: #0d1b33;
+  /* From the illustration: avatar pink, blonde, shirt, laptop screen. */
+  --bg: #ffb3de;
+  --paper: #fff5fb;
+  --ink: #1c0d18;
   --a2: #ffd866;
   --w: 800;
   --wd: 100%;
   --r: 20px;
   --pill: 999px;
 
-  --outline: #0d1b33;
-  --on-tone: #0d1b33;
+  --outline: #1c0d18;
+  --on-tone: #1c0d18;
   --skin: #fdbb9e;
   --hair: #ffdd70;
   --shirt: #fa5a96;
