@@ -1,5 +1,26 @@
 [
   {
+    "slug": "komun",
+    "title": "Komün",
+    "kind": "Online art gallery",
+    "description": "An online gallery where collectors discover original paintings, sculpture and photography, follow exhibitions, and buy or make an offer. I also built its admin and artist panel, and the mobile app in React Native.",
+    "tags": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Supabase",
+      "Tailwind CSS",
+      "React Native",
+      "Expo"
+    ],
+    "github": "",
+    "demo": "https://www.komun.com",
+    "desktopImage": "/images/projects/komun-desktop.jpg",
+    "mobileImage": "/images/projects/komun-mobile.jpg",
+    "preview": "",
+    "live": true
+  },
+  {
     "slug": "ai-music-dashboard",
     "title": "AI Music Dashboard",
     "kind": "Product dashboard",
@@ -55,6 +76,25 @@
     "mobileImage": "/images/mobile-nexus.jpeg",
     "preview": "",
     "live": false
+  },
+  {
+    "slug": "pix-organizasyon",
+    "title": "Pix Organizasyon",
+    "kind": "Event company website",
+    "description": "A colourful one-page website for a party organiser that plans birthdays, baby showers and gender reveals. Visitors browse services, party themes and photos from past events, then ask for a quote.",
+    "tags": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Radix UI"
+    ],
+    "github": "",
+    "demo": "https://pix-organizasyon.vercel.app",
+    "desktopImage": "/images/projects/pix-organizasyon-desktop.jpg",
+    "mobileImage": "/images/projects/pix-organizasyon-mobile.jpg",
+    "preview": "",
+    "live": true
   },
   {
     "slug": "digital-invitations",
