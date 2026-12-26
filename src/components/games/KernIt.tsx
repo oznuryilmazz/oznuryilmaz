@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Intro, Result, useBest } from "./shared";
+import { Result, useBest } from "./shared";
 
 const WORDS = ["TYPE", "WAVE", "LAYOUT", "KAYAK", "AVATAR"];
 
@@ -12,7 +12,7 @@ const verdict = (score: number) =>
 
 /** Drag the middle letters until the gaps look even; compared with the font's own spacing. */
 export default function KernIt() {
-  const [index, setIndex] = useState(-1);
+  const [index, setIndex] = useState(0);
   const [layout, setLayout] = useState<Layout | null>(null);
   const [scores, setScores] = useState<number[]>([]);
   const [checked, setChecked] = useState(false);
@@ -47,8 +47,10 @@ export default function KernIt() {
   }, []);
 
   useEffect(() => {
-    if (index < 0 || index >= WORDS.length) return;
-    deal();
+    if (index >= WORDS.length) return;
+    // Measure only once the headline font is in, or the letters land in the wrong places.
+    let gone = false;
+    document.fonts.ready.then(() => !gone && deal());
     // The headline font changes with the mood and the box with the window, so deal again.
     let w = window.innerWidth;
     const onResize = () => {
@@ -58,6 +60,7 @@ export default function KernIt() {
     window.addEventListener("moodchange", deal);
     window.addEventListener("resize", onResize);
     return () => {
+      gone = true;
       window.removeEventListener("moodchange", deal);
       window.removeEventListener("resize", onResize);
     };
@@ -107,23 +110,18 @@ export default function KernIt() {
     setIndex(0);
   };
 
-  if (index < 0)
-    return (
-      <Intro onStart={start} best={best ? `${best} out of 100` : null}>
-        Drag the letters until the gaps look even. Five words, scored against the font&apos;s own spacing.
-      </Intro>
-    );
   if (index >= WORDS.length)
     return <Result score={`${average} / 100`} message={verdict(average)} best={`${best} out of 100`} onAgain={start} />;
 
   const last = word.length - 1;
   return (
     <div className="game-play">
+      <p className="game-hint">Drag the middle letters until the gaps look even.</p>
       <p className="game-hud" aria-live="polite">
         <span>
           Word {index + 1} of {WORDS.length}
         </span>
-        <span>{checked ? `${scores[scores.length - 1]} out of 100` : "First and last letters stay put"}</span>
+        <span>{checked ? `${scores[scores.length - 1]} out of 100` : best ? `Your best: ${best}` : ""}</span>
       </p>
       <div className="kern-box" ref={boxRef}>
         <span ref={probeRef} className="kern-probe" aria-hidden>

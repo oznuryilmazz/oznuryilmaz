@@ -26,18 +26,6 @@ export function useBest(game: string) {
   return [best, submit] as const;
 }
 
-export function Intro({ children, best, onStart }: { children: React.ReactNode; best: string | null; onStart: () => void }) {
-  return (
-    <div className="game-card">
-      <p className="lead">{children}</p>
-      <button type="button" className="button-solid" onClick={onStart}>
-        Start
-      </button>
-      {best && <p>Your best: {best}</p>}
-    </div>
-  );
-}
-
 export function Result({ score, message, best, onAgain }: { score: string; message: string; best: string; onAgain: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);

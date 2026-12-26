@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Intro, Result, useBest } from "./shared";
+import { Result, useBest } from "./shared";
 
 type Kind = "shade" | "corner" | "tilt" | "size";
 type Round = { size: number; odd: number; kind: Kind; delta: number };
@@ -35,14 +35,18 @@ const verdict = (score: number) =>
   score >= 20 ? "That's a designer's eye. We should work together." : score >= 10 ? "Sharp. You'd catch my typos." : "Nice warm-up. It gets easier once you squint.";
 
 export default function OddOne() {
-  const [level, setLevel] = useState(0);
+  const [level, setLevel] = useState(1);
   const [lives, setLives] = useState(LIVES);
   const [round, setRound] = useState<Round | null>(null);
   const [misses, setMisses] = useState<number[]>([]);
   const [over, setOver] = useState(false);
   const [best, submit] = useBest("odd");
   const timer = useRef(0);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    // Dealt after mount, because the server cannot know the random tile.
+    setRound(makeRound(1));
+    return () => window.clearTimeout(timer.current);
+  }, []);
 
   const go = (n: number) => {
     setLevel(n);
@@ -66,16 +70,12 @@ export default function OddOne() {
     }
   };
 
-  if (!round)
-    return (
-      <Intro onStart={start} best={best ? `${best} found` : null}>
-        One tile is slightly off. Find it. The difference shrinks every round, and you have three lives.
-      </Intro>
-    );
+  if (!round) return <div className="game-play" />;
   if (over) return <Result score={`${level - 1} found`} message={verdict(level - 1)} best={`${best} found`} onAgain={start} />;
 
   return (
     <div className="game-play">
+      <p className="game-hint">One tile is slightly off. Tap it.</p>
       <p className="game-hud" aria-live="polite">
         <span>Round {level}</span>
         <span>{lives === 1 ? "1 life left" : `${lives} lives left`}</span>
